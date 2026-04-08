@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>agent-neo — Autonomous AI SRE</title>
+    <meta name="description" content="Drop a manifest into your monorepo. AI builds the integrations. Neo observes, investigates, fixes, and learns.">
+    <style>
+        :root {
+            --bg: #0a0a0f;
+            --surface: #12121a;
+            --border: #1e1e2e;
+            --text: #e0e0e8;
+            --text-dim: #8888a0;
+            --accent: #00ff88;
+            --accent-dim: #00cc6a;
+            --purple: #8b5cf6;
+            --blue: #3b82f6;
+            --red: #ef4444;
+            --yellow: #eab308;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'SF Mono', 'Cascadia Code', 'Fira Code', monospace;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        /* Hero */
+        .hero {
+            min-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: radial-gradient(ellipse at 50% 30%, rgba(0,255,136,0.05) 0%, transparent 60%);
+            pointer-events: none;
+        }
+
+        .logo {
+            font-size: 4rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.5rem;
+        }
+
+        .logo span { color: var(--accent); }
+
+        .tagline {
+            font-size: 1.3rem;
+            color: var(--text-dim);
+            max-width: 600px;
+            margin-bottom: 2rem;
+        }
+
+        .cta-row {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 3rem;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 0.8rem 2rem;
+            border-radius: 6px;
+            text-decoration: none;
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: var(--bg);
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-dim);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* Terminal */
+        .terminal {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.5rem;
+            text-align: left;
+            max-width: 700px;
+            width: 100%;
+            margin: 0 auto;
+            overflow-x: auto;
+        }
+
+        .terminal-header {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 1rem;
+        }
+
+        .terminal-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .terminal-dot.red { background: var(--red); }
+        .terminal-dot.yellow { background: var(--yellow); }
+        .terminal-dot.green { background: var(--accent); }
+
+        .terminal code {
+            font-size: 0.85rem;
+            line-height: 1.8;
+        }
+
+        .terminal .comment { color: var(--text-dim); }
+        .terminal .cmd { color: var(--accent); }
+        .terminal .output { color: var(--text-dim); }
+        .terminal .highlight { color: var(--purple); }
+
+        /* Sections */
+        section {
+            padding: 5rem 0;
+        }
+
+        h2 {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            color: var(--accent);
+        }
+
+        h3 {
+            font-size: 1.2rem;
+            margin: 2rem 0 0.5rem;
+            color: var(--purple);
+        }
+
+        p {
+            color: var(--text-dim);
+            margin-bottom: 1rem;
+            max-width: 700px;
+        }
+
+        /* Pipeline */
+        .pipeline {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .tier {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.5rem;
+        }
+
+        .tier-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+        }
+
+        .tier h3 {
+            margin: 0 0 0.5rem;
+            color: var(--text);
+            font-size: 1.1rem;
+        }
+
+        .tier p {
+            font-size: 0.85rem;
+            margin: 0;
+        }
+
+        /* Features */
+        .features {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .feature {
+            padding: 1.5rem;
+            border-left: 2px solid var(--border);
+        }
+
+        .feature:hover {
+            border-left-color: var(--accent);
+        }
+
+        .feature h3 {
+            color: var(--text);
+            margin: 0 0 0.5rem;
+            font-size: 1rem;
+        }
+
+        .feature p {
+            font-size: 0.85rem;
+            margin: 0;
+        }
+
+        /* Providers */
+        .providers {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin: 1rem 0;
+        }
+
+        .provider-tag {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 0.3rem 0.8rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            color: var(--text-dim);
+        }
+
+        /* Footer */
+        footer {
+            border-top: 1px solid var(--border);
+            padding: 3rem 0;
+            text-align: center;
+            color: var(--text-dim);
+            font-size: 0.85rem;
+        }
+
+        footer a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .logo { font-size: 2.5rem; }
+            .tagline { font-size: 1rem; }
+            .pipeline { grid-template-columns: 1fr; }
+            .features { grid-template-columns: 1fr; }
+            .cta-row { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="hero">
+    <div class="container">
+        <div class="logo">agent-<span>neo</span></div>
+        <p class="tagline">
+            Autonomous AI SRE that learns your system and fixes it.
+            Drop a manifest. Claude builds the integrations. Neo does the rest.
+        </p>
+        <div class="cta-row">
+            <a href="https://github.com/open-ai-org/agent-neo" class="btn btn-primary">View on GitHub</a>
+            <a href="#quick-start" class="btn btn-secondary">Quick Start</a>
+        </div>
+
+        <div class="terminal">
+            <div class="terminal-header">
+                <div class="terminal-dot red"></div>
+                <div class="terminal-dot yellow"></div>
+                <div class="terminal-dot green"></div>
+            </div>
+            <code>
+                <span class="comment"># describe your environment</span><br>
+                <span class="cmd">$ cat neo.yaml</span><br>
+                <span class="output">vcs: github | issues: jira | alerts: pagerduty</span><br>
+                <span class="output">metrics: prometheus | deploy: jenkins | infra: aws</span><br><br>
+                <span class="comment"># claude builds the integrations</span><br>
+                <span class="cmd">$ claude "bootstrap neo from neo.yaml"</span><br>
+                <span class="output">Generated: github provider, jira provider, pagerduty alerter...</span><br><br>
+                <span class="comment"># neo observes, investigates, fixes, learns</span><br>
+                <span class="cmd">$ ./agent-neo</span><br>
+                <span class="output">[neo] sweep #1: 847 signals <span class="highlight">→ 3 novel → 0 incidents</span> (1.2s)</span><br>
+                <span class="output">[neo] t2: sub-agent service-health: <span class="highlight">service running, transient restart</span></span><br>
+                <span class="output">[neo] <span class="highlight">learned: suppress optimizer_service_down (from #42)</span></span><br>
+            </code>
+        </div>
+    </div>
+</div>
+
+<section>
+    <div class="container">
+        <h2>Three Tiers, One Agent</h2>
+        <p>Progressive escalation. Small model handles triage. Medium model investigates with focused sub-agents. Large model reviews code and creates fixes. All serialized, all auditable.</p>
+
+        <div class="pipeline">
+            <div class="tier">
+                <div class="tier-label">Tier 1 &mdash; every 5 min</div>
+                <h3>Triage</h3>
+                <p>Fast model observes signals, applies learned patterns, files issues. Most signals handled without LLM.</p>
+            </div>
+            <div class="tier">
+                <div class="tier-label">Tier 2 &mdash; every 15 min</div>
+                <h3>Investigate</h3>
+                <p>Sub-agents with 1-3 tools each. Focused questions, structured answers. Go makes the decision.</p>
+            </div>
+            <div class="tier">
+                <div class="tier-label">Tier 3 &mdash; every 60 min</div>
+                <h3>Fix</h3>
+                <p>Full agentic code review and fix. Creates PRs with investigation context. Optional auto-merge.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section>
+    <div class="container">
+        <h2>Self-Learning</h2>
+        <p>Neo starts with zero knowledge. Every resolved issue teaches it a new pattern. Patterns are JSON files tracked in git — deterministic, auditable, no retraining needed.</p>
+
+        <div class="features">
+            <div class="feature">
+                <h3>Pattern Engine</h3>
+                <p>Signals matched against learned patterns before any LLM call. Same signal twice? Handled in microseconds, not minutes.</p>
+            </div>
+            <div class="feature">
+                <h3>Signal Diffing</h3>
+                <p>Only novel or changed signals reach the LLM. 1,400 signals per sweep → 4 novel. Sub-second sweeps.</p>
+            </div>
+            <div class="feature">
+                <h3>Evidence Validation</h3>
+                <p>If the LLM says "service down" but the tool output says "active" — contradiction caught, incident dropped. No hallucinated issues.</p>
+            </div>
+            <div class="feature">
+                <h3>Training Data</h3>
+                <p>Every investigation stored in a vector database. Past similar signals retrieved before LLM. Export for fine-tuning.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="quick-start">
+    <div class="container">
+        <h2>Quick Start</h2>
+
+        <h3>1. Create neo.yaml</h3>
+        <p>Describe your VCS, issues, alerts, metrics, deploy, and LLM providers.</p>
+
+        <h3>2. Bootstrap</h3>
+        <div class="terminal" style="max-width:500px">
+            <code>
+                <span class="cmd">$ claude "bootstrap neo from neo.yaml"</span>
+            </code>
+        </div>
+
+        <h3>3. Deploy in NOOP mode</h3>
+        <p>Neo observes and files issues. Doesn't touch anything. You close issues and Neo learns.</p>
+
+        <h3>4. Disable NOOP</h3>
+        <p>Neo creates PRs. You merge. Auto-deploy via CI. Neo verifies. Regression? Rollback to previous tag.</p>
+
+        <h3>5. Full autonomy</h3>
+        <p>Enable auto_merge. Neo reviews its own PRs, merges approved ones, deploys, and monitors. You sleep.</p>
+    </div>
+</section>
+
+<section>
+    <div class="container">
+        <h2>Pluggable Everything</h2>
+        <p>Neo doesn't care if you use GitHub or GitLab, PagerDuty or Slack, AWS or bare metal. Describe it in neo.yaml, Claude builds the integration.</p>
+
+        <h3>VCS & Issues</h3>
+        <div class="providers">
+            <span class="provider-tag">GitHub</span>
+            <span class="provider-tag">GitLab</span>
+            <span class="provider-tag">Bitbucket</span>
+            <span class="provider-tag">Jira</span>
+            <span class="provider-tag">Linear</span>
+        </div>
+
+        <h3>Alerts & Chat</h3>
+        <div class="providers">
+            <span class="provider-tag">PagerDuty</span>
+            <span class="provider-tag">OpsGenie</span>
+            <span class="provider-tag">Slack</span>
+            <span class="provider-tag">Pushover</span>
+        </div>
+
+        <h3>Metrics & Logs</h3>
+        <div class="providers">
+            <span class="provider-tag">Prometheus</span>
+            <span class="provider-tag">Grafana</span>
+            <span class="provider-tag">CloudWatch</span>
+            <span class="provider-tag">Datadog</span>
+            <span class="provider-tag">Loki</span>
+        </div>
+
+        <h3>Infrastructure</h3>
+        <div class="providers">
+            <span class="provider-tag">SSH</span>
+            <span class="provider-tag">AWS</span>
+            <span class="provider-tag">GCE</span>
+            <span class="provider-tag">Cloud Foundry</span>
+            <span class="provider-tag">Kubernetes</span>
+            <span class="provider-tag">RunPod</span>
+        </div>
+
+        <h3>Deploy</h3>
+        <div class="providers">
+            <span class="provider-tag">GitHub Actions</span>
+            <span class="provider-tag">GitLab CI</span>
+            <span class="provider-tag">Jenkins</span>
+            <span class="provider-tag">CloudFormation</span>
+        </div>
+
+        <h3>LLM Backends</h3>
+        <div class="providers">
+            <span class="provider-tag">Ollama</span>
+            <span class="provider-tag">Claude</span>
+            <span class="provider-tag">OpenAI</span>
+            <span class="provider-tag">NVIDIA NIM</span>
+            <span class="provider-tag">SambaNova</span>
+            <span class="provider-tag">Mistral</span>
+            <span class="provider-tag">HuggingFace</span>
+            <span class="provider-tag">Cloudflare AI</span>
+        </div>
+    </div>
+</section>
+
+<footer>
+    <div class="container">
+        <p>
+            <a href="https://github.com/open-ai-org/agent-neo">GitHub</a> &middot;
+            Apache 2.0 &middot;
+            Built with <a href="https://claude.ai">Claude</a> &middot;
+            Go
+        </p>
+        <p style="margin-top: 0.5rem; font-size: 0.75rem;">
+            Designed and implemented through human-AI collaboration.
+            The human provides direction. The AI provides implementation. Both provide judgment.
+        </p>
+    </div>
+</footer>
+
+</body>
+</html>
