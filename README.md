@@ -64,6 +64,14 @@ It observes, correlates, investigates, fixes code, creates PRs, and learns from 
 
 ---
 
+### Battle Tested
+
+Neo started by reporting memory pressure on a host, and the reporting it again and again, then he began filing issues about having the ability to create duplicate issues. 
+He proceeded to file 28 duplicate alerts complaining he had the ability to create duplicate alerts. Each was slightly different. Each landed on a different project. Each was technically correct. 
+The dedup fix that followed is now one of Neo’s most robust patterns — signal fingerprints are hashed before any LLM involvement, keyed globally across all projects. 
+Neo has not filed a duplicate alert since.
+The AI doesn’t deploy itself. But it will absolutely report its own bugs 28 times if you let it.
+
 <div align="center">
 
 **[open-ai.org](https://open-ai.org)** · Apache 2.0 · Built with Claude · Go
