@@ -1,0 +1,17 @@
+name: haproxy
+description: "HAProxy diagnostics: stats, backend health, connection rates, error rates"
+kind: http
+http:
+  base_url: "${HAPROXY_STATS_URL}"
+  timeout_secs: 10
+ops:
+  - name: stats
+    description: "Full stats in CSV format (all frontends/backends/servers)"
+    path: /stats;csv
+    truncate_at: 8000
+  - name: health
+    description: "Backend server health status"
+    path: /stats;json
+  - name: info
+    description: "HAProxy process info (uptime, connections, rate)"
+    path: /stats;json;type=1

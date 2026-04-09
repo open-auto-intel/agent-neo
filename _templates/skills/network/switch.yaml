@@ -1,0 +1,77 @@
+name: switch
+description: "Network switch diagnostics via SSH: interfaces, VLANs, MAC table, spanning tree, port status, PoE, LLDP"
+kind: command
+command:
+  binary: ssh
+ops:
+  - name: interfaces
+    description: "Interface status summary (up/down, speed, duplex, errors)"
+    cmd: "ssh {{user}}@{{host}} show interfaces status"
+    required_args: [host, user]
+    truncate_at: 6000
+  - name: interface-detail
+    description: "Detailed counters for a specific interface"
+    cmd: "ssh {{user}}@{{host}} show interfaces {{interface}}"
+    required_args: [host, user, interface]
+    truncate_at: 4000
+  - name: interface-errors
+    description: "Interfaces with CRC errors, runts, giants, collisions"
+    cmd: "ssh {{user}}@{{host}} show interfaces counters errors"
+    required_args: [host, user]
+    truncate_at: 4000
+  - name: vlans
+    description: "VLAN database and port assignments"
+    cmd: "ssh {{user}}@{{host}} show vlan brief"
+    required_args: [host, user]
+    truncate_at: 4000
+  - name: mac-table
+    description: "MAC address table (which MAC on which port)"
+    cmd: "ssh {{user}}@{{host}} show mac address-table"
+    required_args: [host, user]
+    truncate_at: 6000
+  - name: mac-lookup
+    description: "Find which port a specific MAC address is on"
+    cmd: "ssh {{user}}@{{host}} show mac address-table address {{mac}}"
+    required_args: [host, user, mac]
+  - name: arp
+    description: "ARP table (IP → MAC mappings)"
+    cmd: "ssh {{user}}@{{host}} show arp"
+    required_args: [host, user]
+    truncate_at: 4000
+  - name: spanning-tree
+    description: "Spanning tree topology (root bridge, port states)"
+    cmd: "ssh {{user}}@{{host}} show spanning-tree summary"
+    required_args: [host, user]
+  - name: lldp
+    description: "LLDP neighbor table (what's connected to what)"
+    cmd: "ssh {{user}}@{{host}} show lldp neighbors"
+    required_args: [host, user]
+    truncate_at: 4000
+  - name: poe
+    description: "PoE power allocation per port"
+    cmd: "ssh {{user}}@{{host}} show power inline"
+    required_args: [host, user]
+    truncate_at: 4000
+  - name: routes
+    description: "Routing table (if Layer 3 switch)"
+    cmd: "ssh {{user}}@{{host}} show ip route"
+    required_args: [host, user]
+    truncate_at: 4000
+  - name: log
+    description: "Recent switch log entries"
+    cmd: "ssh {{user}}@{{host}} show logging last 50"
+    required_args: [host, user]
+    truncate_at: 4000
+  - name: version
+    description: "Switch model, firmware version, uptime"
+    cmd: "ssh {{user}}@{{host}} show version"
+    required_args: [host, user]
+  - name: inventory
+    description: "Hardware inventory (modules, power supplies, fans)"
+    cmd: "ssh {{user}}@{{host}} show inventory"
+    required_args: [host, user]
+  - name: running-config
+    description: "Current running configuration (sanitized)"
+    cmd: "ssh {{user}}@{{host}} show running-config"
+    required_args: [host, user]
+    truncate_at: 8000

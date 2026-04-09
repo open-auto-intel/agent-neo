@@ -1,0 +1,41 @@
+name: device42
+description: "Device42 CMDB: devices, racks, power, network, applications, lifecycle"
+kind: http
+http:
+  base_url: "${DEVICE42_URL}"
+  auth_type: basic
+  auth_env_var: "DEVICE42_CREDS"
+  timeout_secs: 15
+ops:
+  - name: devices
+    description: "All devices with hardware info"
+    path: /api/1.0/devices/all/?limit=50
+    truncate_at: 6000
+  - name: device-detail
+    description: "Device by name"
+    path: /api/1.0/devices/name/{{name}}/
+    required_args: [name]
+  - name: racks
+    description: "Rack inventory"
+    path: /api/1.0/racks/?limit=50
+  - name: ips
+    description: "IP address inventory"
+    path: /api/1.0/ips/?limit=50
+    truncate_at: 6000
+  - name: subnets
+    description: "Subnet inventory"
+    path: /api/1.0/subnets/?limit=50
+  - name: vlans
+    description: "VLAN inventory"
+    path: /api/1.0/vlans/?limit=50
+  - name: power
+    description: "PDU and power connections"
+    path: /api/1.0/pdus/?limit=50
+  - name: lifecycle
+    description: "Asset lifecycle events (purchase, warranty, EOL)"
+    path: /api/1.0/lifecycle_events/?limit=50
+    truncate_at: 4000
+  - name: applications
+    description: "Application components and dependencies"
+    path: /api/2.0/appcomps/?limit=50
+    truncate_at: 4000

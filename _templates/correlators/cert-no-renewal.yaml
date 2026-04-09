@@ -1,0 +1,12 @@
+name: cert-no-renewal
+description: "Certificate expiring with no auto-renewal configured"
+trigger:
+  all_of:
+    - signal: "cert_expiring"
+      value_below: 14
+    - entity_missing: "letsencrypt"
+window: "0"
+severity: high
+output:
+  root_cause: "SSL certificate expiring soon with no auto-renewal configured"
+  suggested_action: "Set up Let's Encrypt or manually renew the certificate"

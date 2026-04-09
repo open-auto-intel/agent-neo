@@ -1,0 +1,30 @@
+name: oracle
+description: "Oracle DB diagnostics: sessions, locks, tablespace, ASH, AWR, alert log, dataguard"
+kind: sql
+sql:
+  driver: oracle
+ops:
+  - name: sessions
+    description: "Active sessions (excluding background)"
+    query: "SELECT sid, serial#, username, status, machine, program, sql_id, last_call_et FROM v$session WHERE type = 'USER' AND status = 'ACTIVE' ORDER BY last_call_et DESC FETCH FIRST 20 ROWS ONLY"
+  - name: locks
+    description: "Blocking lock chains"
+    query: "SELECT s1.sid AS blocker_sid, s1.username AS blocker, s2.sid AS waiter_sid, s2.username AS waiter, s2.event AS wait_event, s2.seconds_in_wait FROM v$session s1 JOIN v$session s2 ON s1.sid = s2.blocking_session WHERE s2.blocking_session IS NOT NULL"
+  - name: tablespace
+    description: "Tablespace usage (free vs total)"
+    query: "SELECT df.tablespace_name, ROUND(df.bytes/1024/1024/1024,1) AS total_gb, ROUND(fs.bytes/1024/1024/1024,1) AS free_gb, ROUND((df.bytes-fs.bytes)/df.bytes*100,1) AS pct_used FROM (SELECT tablespace_name, SUM(bytes) bytes FROM dba_data_files GROUP BY tablespace_name) df JOIN (SELECT tablespace_name, SUM(bytes) bytes FROM dba_free_space GROUP BY tablespace_name) fs ON df.tablespace_name = fs.tablespace_name ORDER BY pct_used DESC"
+  - name: ash
+    description: "Active Session History (top SQL in last hour)"
+    query: "SELECT sql_id, COUNT(*) AS samples, ROUND(COUNT(*)/60,1) AS avg_active_sessions, event FROM v$active_session_history WHERE sample_time > SYSDATE - 1/24 AND sql_id IS NOT NULL GROUP BY sql_id, event ORDER BY samples DESC FETCH FIRST 15 ROWS ONLY"
+  - name: slow-sql
+    description: "Top SQL by elapsed time"
+    query: "SELECT sql_id, executions, ROUND(elapsed_time/1000000,1) AS elapsed_sec, ROUND(elapsed_time/GREATEST(executions,1)/1000,1) AS avg_ms, SUBSTR(sql_text,1,200) AS sql_text FROM v$sql WHERE elapsed_time > 1000000 ORDER BY elapsed_time DESC FETCH FIRST 15 ROWS ONLY"
+  - name: redo
+    description: "Redo log switch frequency (archive log gaps)"
+    query: "SELECT TO_CHAR(first_time,'YYYY-MM-DD HH24') AS hour, COUNT(*) AS switches FROM v$log_history WHERE first_time > SYSDATE - 1 GROUP BY TO_CHAR(first_time,'YYYY-MM-DD HH24') ORDER BY hour DESC"
+  - name: dataguard
+    description: "Data Guard status and apply lag"
+    query: "SELECT database_role, protection_mode, switchover_status FROM v$database"
+  - name: alert-log
+    description: "Recent alert log entries (last 50)"
+    query: "SELECT originating_timestamp, message_text FROM v$diag_alert_ext WHERE originating_timestamp > SYSDATE - 1/24 ORDER BY originating_timestamp DESC FETCH FIRST 50 ROWS ONLY"

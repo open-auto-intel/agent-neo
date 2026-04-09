@@ -1,0 +1,41 @@
+name: nextjs
+description: "Next.js / Vercel diagnostics: build status, deployment health, Lighthouse audit, bundle analysis"
+kind: command
+command:
+  binary: npx
+ops:
+  - name: build-check
+    description: "Run next build to check for compilation errors"
+    cmd: "npx next build --no-lint"
+    truncate_at: 6000
+  - name: lint
+    description: "Run next lint (ESLint)"
+    cmd: "npx next lint"
+    truncate_at: 4000
+  - name: typecheck
+    description: "TypeScript type checking"
+    cmd: "npx tsc --noEmit"
+    truncate_at: 4000
+  - name: test
+    description: "Run test suite"
+    cmd: "npx jest --passWithNoTests --ci"
+    truncate_at: 6000
+  - name: e2e
+    description: "Run Playwright E2E tests"
+    cmd: "npx playwright test --reporter=list"
+    truncate_at: 6000
+  - name: bundle
+    description: "Analyze bundle size"
+    cmd: "npx next build && npx @next/bundle-analyzer"
+    truncate_at: 4000
+  - name: deps-outdated
+    description: "Check for outdated npm dependencies"
+    cmd: "npm outdated --json"
+    truncate_at: 4000
+  - name: deps-audit
+    description: "Security audit of npm dependencies"
+    cmd: "npm audit --json"
+    truncate_at: 4000
+  - name: vercel-status
+    description: "Latest Vercel deployment status"
+    cmd: "vercel ls --limit 5"

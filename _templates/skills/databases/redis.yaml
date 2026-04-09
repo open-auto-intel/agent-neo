@@ -1,0 +1,41 @@
+name: redis
+description: "Redis diagnostics: info, memory, clients, slowlog, keyspace stats, replication"
+kind: command
+command:
+  binary: redis-cli
+ops:
+  - name: info
+    description: "Redis server info (version, memory, clients, replication)"
+    cmd: "redis-cli -h {{host}} -p {{port}} INFO"
+    required_args: [host, port]
+    truncate_at: 6000
+  - name: memory
+    description: "Memory usage breakdown"
+    cmd: "redis-cli -h {{host}} -p {{port}} INFO memory"
+    required_args: [host, port]
+  - name: clients
+    description: "Connected client list"
+    cmd: "redis-cli -h {{host}} -p {{port}} CLIENT LIST"
+    required_args: [host, port]
+    truncate_at: 4000
+  - name: slowlog
+    description: "Last 20 slow queries"
+    cmd: "redis-cli -h {{host}} -p {{port}} SLOWLOG GET 20"
+    required_args: [host, port]
+  - name: keyspace
+    description: "Key count per database"
+    cmd: "redis-cli -h {{host}} -p {{port}} INFO keyspace"
+    required_args: [host, port]
+  - name: replication
+    description: "Replication status (master/replica)"
+    cmd: "redis-cli -h {{host}} -p {{port}} INFO replication"
+    required_args: [host, port]
+  - name: latency
+    description: "Latency check (100 pings)"
+    cmd: "redis-cli -h {{host}} -p {{port}} --latency-history -i 1 --count 10"
+    required_args: [host, port]
+  - name: big-keys
+    description: "Scan for large keys (warning: scans keyspace)"
+    cmd: "redis-cli -h {{host}} -p {{port}} --bigkeys --no-auth-warning"
+    required_args: [host, port]
+    truncate_at: 4000

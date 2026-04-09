@@ -1,0 +1,47 @@
+name: azure
+description: "Azure diagnostics: VMs, AKS, SQL, App Service, Monitor alerts, Key Vault"
+kind: command
+command:
+  binary: az
+ops:
+  - name: vms
+    description: "List Azure VMs with status"
+    cmd: "az vm list -d --output table --query [].{Name:name,ResourceGroup:resourceGroup,PowerState:powerState,PublicIP:publicIps,PrivateIP:privateIps}"
+  - name: aks-clusters
+    description: "List AKS clusters"
+    cmd: "az aks list --output table --query [].{Name:name,ResourceGroup:resourceGroup,KubernetesVersion:kubernetesVersion,NodeCount:agentPoolProfiles[0].count}"
+  - name: sql-servers
+    description: "List Azure SQL servers and databases"
+    cmd: "az sql server list --output table --query [].{Name:name,FQDN:fullyQualifiedDomainName,State:state}"
+  - name: app-services
+    description: "List App Service instances"
+    cmd: "az webapp list --output table --query [].{Name:name,ResourceGroup:resourceGroup,State:state,URL:defaultHostName}"
+  - name: alerts
+    description: "Active Azure Monitor alerts"
+    cmd: "az monitor alert list --output table"
+  - name: keyvault-list
+    description: "List Key Vaults"
+    cmd: "az keyvault list --output table --query [].{Name:name,ResourceGroup:resourceGroup,Location:location}"
+  - name: container-instances
+    description: "List Azure Container Instances"
+    cmd: "az container list --output table --query [].{Name:name,ResourceGroup:resourceGroup,State:provisioningState,IP:ipAddress.ip}"
+  - name: functions
+    description: "List Azure Functions apps"
+    cmd: "az functionapp list --output table --query [].{Name:name,ResourceGroup:resourceGroup,State:state,Runtime:siteConfig.linuxFxVersion}"
+  - name: storage
+    description: "List storage accounts"
+    cmd: "az storage account list --output table --query [].{Name:name,ResourceGroup:resourceGroup,Kind:kind,Sku:sku.name}"
+  - name: nsgs
+    description: "Network Security Groups and rules"
+    cmd: "az network nsg list --output table --query [].{Name:name,ResourceGroup:resourceGroup,Location:location}"
+  - name: nsg-rules
+    description: "Rules for a specific NSG"
+    cmd: "az network nsg rule list --nsg-name {{nsg}} --resource-group {{rg}} --output table"
+    required_args: [nsg, rg]
+    truncate_at: 4000
+  - name: vnets
+    description: "Virtual networks and subnets"
+    cmd: "az network vnet list --output table --query [].{Name:name,ResourceGroup:resourceGroup,AddressSpace:addressSpace.addressPrefixes[0]}"
+  - name: app-gateway
+    description: "Application Gateway status"
+    cmd: "az network application-gateway list --output table --query [].{Name:name,ResourceGroup:resourceGroup,State:operationalState}"

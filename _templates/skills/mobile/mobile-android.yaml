@@ -1,0 +1,37 @@
+name: mobile-android
+description: "Android development diagnostics: connected devices, emulators, Gradle builds, APK info"
+kind: command
+command:
+  binary: adb
+ops:
+  - name: devices
+    description: "List connected Android devices and emulators"
+    cmd: "adb devices -l"
+  - name: device-info
+    description: "Device properties (model, API level, screen)"
+    cmd: "adb -s {{device}} shell getprop | grep -E 'model|brand|sdk|version|display'"
+    required_args: [device]
+  - name: logcat
+    description: "Last 100 logcat lines filtered by tag"
+    cmd: "adb -s {{device}} logcat -d -t 100 {{tag}}:* *:S"
+    required_args: [device, tag]
+    truncate_at: 6000
+  - name: gradle-tasks
+    description: "List available Gradle tasks"
+    cmd: "./gradlew tasks --console=plain"
+  - name: gradle-dependencies
+    description: "Show dependency tree for app module"
+    cmd: "./gradlew app:dependencies --configuration releaseRuntimeClasspath --console=plain"
+    truncate_at: 8000
+  - name: apk-info
+    description: "APK file analysis (version, permissions, size)"
+    cmd: "aapt dump badging {{apk_path}}"
+    required_args: [apk_path]
+    truncate_at: 4000
+  - name: emulators
+    description: "List available AVD emulators"
+    cmd: "emulator -list-avds"
+  - name: disk-usage
+    description: "App storage usage on device"
+    cmd: "adb -s {{device}} shell df /data"
+    required_args: [device]

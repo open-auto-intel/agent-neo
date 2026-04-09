@@ -1,0 +1,39 @@
+name: runpod
+description: "RunPod diagnostics: pods, GPUs, endpoints, serverless workers, billing, templates, volumes"
+kind: http
+http:
+  base_url: "https://api.runpod.io/graphql"
+  auth_type: bearer
+  auth_env_var: "RUNPOD_API_KEY"
+  headers:
+    Content-Type: "application/json"
+  timeout_secs: 15
+ops:
+  - name: pods
+    description: "List all GPU pods with status, GPU type, cost"
+    path: "?query={myself{pods{id%20name%20desiredStatus%20runtime{uptimeInSeconds%20gpus{id%20gpuUtilPercent%20memoryUtilPercent}}%20machine{gpuDisplayName%20podHostId}%20costPerHr}}}"
+  - name: pod-detail
+    description: "Detailed pod info (env, volumes, ports, GPU)"
+    path: "?query={pod(input:{podId:\"{{pod_id}}\"}){id%20name%20desiredStatus%20imageName%20env%20volumeInGb%20containerDiskInGb%20ports%20runtime{uptimeInSeconds%20gpus{id%20gpuUtilPercent%20memoryUtilPercent%20temperatureCelcius}}}}"
+    required_args: [pod_id]
+  - name: gpu-types
+    description: "Available GPU types with pricing and stock"
+    path: "?query={gpuTypes{id%20displayName%20memoryInGb%20communityPrice%20securePrice%20communitySpotPrice%20secureSpotPrice%20lowestPrice{minimumBidPrice%20uninterruptablePrice}}}"
+  - name: endpoints
+    description: "Serverless endpoints and their status"
+    path: "?query={myself{endpoints{id%20name%20templateId%20gpuIds%20workersMin%20workersMax%20idleTimeout%20scalerType%20scalerValue}}}"
+  - name: endpoint-health
+    description: "Serverless endpoint worker health and queue depth"
+    path: "?query={myself{endpoints{id%20name%20workersMin%20workersMax%20workers{id%20status%20gpuType%20uptimeInSeconds}}}}"
+  - name: templates
+    description: "Custom templates (Docker images for pods)"
+    path: "?query={myself{podTemplates{id%20name%20imageName%20dockerArgs%20isPublic}}}"
+  - name: volumes
+    description: "Network volumes (persistent storage)"
+    path: "?query={myself{networkVolumes{id%20name%20size%20dataCenterId}}}"
+  - name: billing
+    description: "Current balance and spending"
+    path: "?query={myself{currentSpendPerHr%20machineQuota%20referralEarned%20signedTermsOfService}}"
+  - name: datacenters
+    description: "Available data centers and GPU stock"
+    path: "?query={dataCenters{id%20name%20location%20gpuAvailability{gpuTypeId%20stockStatus}}}"

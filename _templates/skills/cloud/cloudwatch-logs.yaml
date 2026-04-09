@@ -1,0 +1,36 @@
+name: cloudwatch-logs
+description: "AWS CloudWatch Logs: query log groups, tail streams, filter patterns, insights queries"
+kind: command
+command:
+  binary: aws
+ops:
+  - name: groups
+    description: "List log groups"
+    cmd: "aws logs describe-log-groups --query logGroups[].[logGroupName,storedBytes,retentionInDays] --output table"
+  - name: streams
+    description: "List recent log streams in a group"
+    cmd: "aws logs describe-log-streams --log-group-name {{group}} --order-by LastEventTime --descending --max-items 20 --query logStreams[].[logStreamName,lastEventTimestamp] --output table"
+    required_args: [group]
+  - name: tail
+    description: "Tail live log events from a group (last 5 min)"
+    cmd: "aws logs tail {{group}} --since 5m --format short"
+    required_args: [group]
+    truncate_at: 8000
+  - name: filter
+    description: "Filter log events by pattern"
+    cmd: "aws logs filter-log-events --log-group-name {{group}} --filter-pattern {{pattern}} --max-items 50 --query events[].[timestamp,message] --output text"
+    required_args: [group, pattern]
+    truncate_at: 6000
+  - name: insights
+    description: "Run a CloudWatch Logs Insights query"
+    cmd: "aws logs start-query --log-group-name {{group}} --start-time {{start}} --end-time {{end}} --query-string {{query}} --output json"
+    required_args: [group, start, end, query]
+  - name: errors
+    description: "Search for ERROR/Exception in a log group (last hour)"
+    cmd: "aws logs filter-log-events --log-group-name {{group}} --filter-pattern ERROR --start-time {{start}} --max-items 30 --query events[].[timestamp,message] --output text"
+    required_args: [group, start]
+    truncate_at: 6000
+  - name: metric-filters
+    description: "List metric filters on a log group"
+    cmd: "aws logs describe-metric-filters --log-group-name {{group}} --query metricFilters[].[filterName,filterPattern] --output table"
+    required_args: [group]

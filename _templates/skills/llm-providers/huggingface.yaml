@@ -1,0 +1,36 @@
+name: huggingface
+description: "Hugging Face diagnostics: Inference API health, model info, Spaces status, token usage"
+kind: http
+http:
+  base_url: "https://huggingface.co/api"
+  auth_type: bearer
+  auth_env_var: "HF_TOKEN"
+  timeout_secs: 15
+ops:
+  - name: whoami
+    description: "Current authenticated user and token scope"
+    path: /whoami-v2
+  - name: models
+    description: "List user's models"
+    path: /models?author={{user}}&limit=20
+    required_args: [user]
+  - name: model-info
+    description: "Model card, downloads, tags, pipeline type"
+    path: /models/{{model_id}}
+    required_args: [model_id]
+  - name: spaces
+    description: "List user's Spaces"
+    path: /spaces?author={{user}}&limit=20
+    required_args: [user]
+  - name: space-status
+    description: "Space runtime status"
+    path: /spaces/{{space_id}}
+    required_args: [space_id]
+  - name: inference-health
+    description: "Inference API health for a model"
+    path: /models/{{model_id}}/health
+    required_args: [model_id]
+  - name: datasets
+    description: "List user's datasets"
+    path: /datasets?author={{user}}&limit=20
+    required_args: [user]

@@ -1,0 +1,58 @@
+name: mikrotik
+description: "MikroTik RouterOS diagnostics via SSH: interfaces, firewall, DHCP, routes, queues, wireless, health"
+kind: command
+command:
+  binary: ssh
+ops:
+  - name: system
+    description: "System identity, version, uptime, CPU, memory"
+    cmd: "ssh {{user}}@{{host}} '/system resource print; /system identity print'"
+    required_args: [host, user]
+  - name: interfaces
+    description: "Interface status and traffic counters"
+    cmd: "ssh {{user}}@{{host}} '/interface print stats'"
+    required_args: [host, user]
+    truncate_at: 4000
+  - name: firewall
+    description: "Firewall filter rules"
+    cmd: "ssh {{user}}@{{host}} '/ip firewall filter print'"
+    required_args: [host, user]
+    truncate_at: 6000
+  - name: nat
+    description: "NAT rules"
+    cmd: "ssh {{user}}@{{host}} '/ip firewall nat print'"
+    required_args: [host, user]
+    truncate_at: 4000
+  - name: dhcp-leases
+    description: "Active DHCP leases"
+    cmd: "ssh {{user}}@{{host}} '/ip dhcp-server lease print'"
+    required_args: [host, user]
+    truncate_at: 4000
+  - name: dns-static
+    description: "Static DNS entries"
+    cmd: "ssh {{user}}@{{host}} '/ip dns static print'"
+    required_args: [host, user]
+  - name: routes
+    description: "Routing table"
+    cmd: "ssh {{user}}@{{host}} '/ip route print'"
+    required_args: [host, user]
+    truncate_at: 4000
+  - name: queues
+    description: "Simple and tree queues (bandwidth management)"
+    cmd: "ssh {{user}}@{{host}} '/queue simple print; /queue tree print'"
+    required_args: [host, user]
+    truncate_at: 4000
+  - name: wireless
+    description: "Wireless clients and signal strength"
+    cmd: "ssh {{user}}@{{host}} '/interface wireless registration-table print'"
+    required_args: [host, user]
+    truncate_at: 4000
+  - name: logs
+    description: "Recent system log entries"
+    cmd: "ssh {{user}}@{{host}} '/log print where time>([/system clock get date])'"
+    required_args: [host, user]
+    truncate_at: 4000
+  - name: health
+    description: "Hardware health (temperature, voltage, fan)"
+    cmd: "ssh {{user}}@{{host}} '/system health print'"
+    required_args: [host, user]

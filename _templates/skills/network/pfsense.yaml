@@ -1,0 +1,90 @@
+name: pfsense
+description: "pfSense firewall diagnostics: interfaces, rules, states, gateways, DHCP, VPN, logs. API-first with SSH fallback."
+kind: command
+command:
+  binary: curl
+ops:
+  - name: system
+    description: "System info: version, uptime, CPU, memory (API → SSH pfctl fallback)"
+    cmd: "curl -sf -H 'Authorization: Bearer {{api_key}}' https://{{host}}/api/v1/status/system 2>/dev/null || ssh {{ssh_user}}@{{host}} 'uname -a && uptime && top -b -n1 | head -5'"
+    required_args: [host, api_key, ssh_user]
+  - name: interfaces
+    description: "All interfaces with status, IP, MAC, bandwidth"
+    cmd: "curl -sf -H 'Authorization: Bearer {{api_key}}' https://{{host}}/api/v1/status/interface 2>/dev/null || ssh {{ssh_user}}@{{host}} 'ifconfig -a'"
+    required_args: [host, api_key, ssh_user]
+    truncate_at: 6000
+  - name: gateways
+    description: "Gateway status (online/offline, latency, packet loss)"
+    cmd: "curl -sf -H 'Authorization: Bearer {{api_key}}' https://{{host}}/api/v1/status/gateway 2>/dev/null || ssh {{ssh_user}}@{{host}} 'pfctl -vvs info | grep -A5 gateway'"
+    required_args: [host, api_key, ssh_user]
+  - name: firewall-rules
+    description: "Firewall rules by interface"
+    cmd: "curl -sf -H 'Authorization: Bearer {{api_key}}' https://{{host}}/api/v1/firewall/rule 2>/dev/null || ssh {{ssh_user}}@{{host}} 'pfctl -sr'"
+    required_args: [host, api_key, ssh_user]
+    truncate_at: 8000
+  - name: states
+    description: "Firewall state table count and top talkers"
+    cmd: "curl -sf -H 'Authorization: Bearer {{api_key}}' https://{{host}}/api/v1/diagnostics/states_size 2>/dev/null || ssh {{ssh_user}}@{{host}} 'pfctl -si'"
+    required_args: [host, api_key, ssh_user]
+  - name: state-table
+    description: "Active state table entries (top 50 by age)"
+    cmd: "ssh {{ssh_user}}@{{host}} 'pfctl -ss | head -50'"
+    required_args: [host, ssh_user]
+    truncate_at: 6000
+  - name: nat
+    description: "NAT port forward rules"
+    cmd: "curl -sf -H 'Authorization: Bearer {{api_key}}' https://{{host}}/api/v1/firewall/nat/port_forward 2>/dev/null || ssh {{ssh_user}}@{{host}} 'pfctl -sn'"
+    required_args: [host, api_key, ssh_user]
+    truncate_at: 4000
+  - name: dhcp-leases
+    description: "Active DHCP leases"
+    cmd: "curl -sf -H 'Authorization: Bearer {{api_key}}' https://{{host}}/api/v1/services/dhcpd/lease 2>/dev/null || ssh {{ssh_user}}@{{host}} 'cat /var/dhcpd/var/db/dhcpd.leases'"
+    required_args: [host, api_key, ssh_user]
+    truncate_at: 6000
+  - name: dns-overrides
+    description: "Unbound DNS host overrides"
+    cmd: "curl -sf -H 'Authorization: Bearer {{api_key}}' https://{{host}}/api/v1/services/unbound/host_override 2>/dev/null || ssh {{ssh_user}}@{{host}} 'cat /var/unbound/host_entries.conf'"
+    required_args: [host, api_key, ssh_user]
+    truncate_at: 4000
+  - name: openvpn
+    description: "OpenVPN server and client connection status"
+    cmd: "curl -sf -H 'Authorization: Bearer {{api_key}}' https://{{host}}/api/v1/services/openvpn 2>/dev/null || ssh {{ssh_user}}@{{host}} 'cat /var/etc/openvpn/status*'"
+    required_args: [host, api_key, ssh_user]
+  - name: ipsec
+    description: "IPsec tunnel status"
+    cmd: "curl -sf -H 'Authorization: Bearer {{api_key}}' https://{{host}}/api/v1/services/ipsec 2>/dev/null || ssh {{ssh_user}}@{{host}} 'ipsec statusall'"
+    required_args: [host, api_key, ssh_user]
+    truncate_at: 4000
+  - name: arp
+    description: "ARP table"
+    cmd: "curl -sf -H 'Authorization: Bearer {{api_key}}' https://{{host}}/api/v1/diagnostics/arp_table 2>/dev/null || ssh {{ssh_user}}@{{host}} 'arp -an'"
+    required_args: [host, api_key, ssh_user]
+    truncate_at: 4000
+  - name: routes
+    description: "Routing table"
+    cmd: "curl -sf -H 'Authorization: Bearer {{api_key}}' https://{{host}}/api/v1/diagnostics/routing_table 2>/dev/null || ssh {{ssh_user}}@{{host}} 'netstat -rn'"
+    required_args: [host, api_key, ssh_user]
+    truncate_at: 4000
+  - name: services
+    description: "Running services (ntpd, syslogd, unbound, etc.)"
+    cmd: "curl -sf -H 'Authorization: Bearer {{api_key}}' https://{{host}}/api/v1/status/service 2>/dev/null || ssh {{ssh_user}}@{{host}} 'sockstat -l | head -30'"
+    required_args: [host, api_key, ssh_user]
+  - name: logs-firewall
+    description: "Recent firewall log entries (blocked/passed)"
+    cmd: "ssh {{ssh_user}}@{{host}} 'clog /var/log/filter.log | tail -50'"
+    required_args: [host, ssh_user]
+    truncate_at: 6000
+  - name: logs-system
+    description: "Recent system log entries"
+    cmd: "ssh {{ssh_user}}@{{host}} 'clog /var/log/system.log | tail -50'"
+    required_args: [host, ssh_user]
+    truncate_at: 4000
+  - name: pftop
+    description: "Live state table sorted by rate (top connections)"
+    cmd: "ssh {{ssh_user}}@{{host}} 'pftop -b -o rate | head -30'"
+    required_args: [host, ssh_user]
+    truncate_at: 4000
+  - name: certificates
+    description: "Installed certificates and expiry"
+    cmd: "curl -sf -H 'Authorization: Bearer {{api_key}}' https://{{host}}/api/v1/system/certificate 2>/dev/null || ssh {{ssh_user}}@{{host}} 'openssl x509 -in /var/etc/cert.pem -noout -subject -dates 2>/dev/null'"
+    required_args: [host, api_key, ssh_user]

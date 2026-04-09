@@ -1,0 +1,30 @@
+name: vault
+description: "HashiCorp Vault diagnostics: seal status, health, audit, auth methods, policies"
+kind: command
+command:
+  binary: vault
+ops:
+  - name: status
+    description: "Vault seal status and cluster info"
+    cmd: "vault status -format=json"
+  - name: health
+    description: "Vault health check"
+    cmd: "vault status"
+  - name: audit
+    description: "List enabled audit devices"
+    cmd: "vault audit list -format=json"
+  - name: auth
+    description: "List enabled auth methods"
+    cmd: "vault auth list -format=json"
+  - name: secrets
+    description: "List enabled secrets engines"
+    cmd: "vault secrets list -format=json"
+  - name: policies
+    description: "List all policies"
+    cmd: "vault policy list"
+  - name: token-info
+    description: "Current token capabilities"
+    cmd: "vault token lookup -format=json"
+  - name: lease-count
+    description: "Count of active leases"
+    cmd: "vault list sys/leases/lookup"

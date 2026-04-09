@@ -1,0 +1,64 @@
+name: aws
+description: "AWS diagnostics: EC2, ECS, RDS, Lambda, CloudWatch alarms, S3, Route53"
+kind: command
+command:
+  binary: aws
+ops:
+  - name: ec2-instances
+    description: "List EC2 instances with name, IP, state"
+    cmd: "aws ec2 describe-instances --query Reservations[].Instances[].[InstanceId,PrivateIpAddress,Tags[?Key==`Name`].Value|[0],State.Name] --output table"
+  - name: ecs-services
+    description: "List ECS services in a cluster"
+    cmd: "aws ecs list-services --cluster {{cluster}} --output table"
+    required_args: [cluster]
+  - name: ecs-tasks
+    description: "List running tasks in a cluster"
+    cmd: "aws ecs list-tasks --cluster {{cluster}} --desired-status RUNNING --output table"
+    required_args: [cluster]
+  - name: rds-instances
+    description: "List RDS instances with endpoint and engine"
+    cmd: "aws rds describe-db-instances --query DBInstances[].[DBInstanceIdentifier,Endpoint.Address,Engine,DBInstanceStatus] --output table"
+  - name: lambda-functions
+    description: "List Lambda functions"
+    cmd: "aws lambda list-functions --query Functions[].[FunctionName,Runtime,LastModified] --output table"
+  - name: lambda-errors
+    description: "Check Lambda errors in last hour"
+    cmd: "aws cloudwatch get-metric-statistics --namespace AWS/Lambda --metric-name Errors --dimensions Name=FunctionName,Value={{function}} --start-time {{start}} --end-time {{end}} --period 300 --statistics Sum --output table"
+    required_args: [function, start, end]
+  - name: alarms
+    description: "List CloudWatch alarms in ALARM state"
+    cmd: "aws cloudwatch describe-alarms --state-value ALARM --query MetricAlarms[].[AlarmName,StateReason] --output table"
+  - name: s3-buckets
+    description: "List S3 buckets"
+    cmd: "aws s3 ls"
+  - name: route53-zones
+    description: "List Route53 hosted zones"
+    cmd: "aws route53 list-hosted-zones --query HostedZones[].[Name,Id,ResourceRecordSetCount] --output table"
+  - name: elb-health
+    description: "Check target group health for a load balancer"
+    cmd: "aws elbv2 describe-target-health --target-group-arn {{target_group_arn}} --output table"
+    required_args: [target_group_arn]
+  - name: vpcs
+    description: "List VPCs with CIDR and name tags"
+    cmd: "aws ec2 describe-vpcs --query Vpcs[].[VpcId,CidrBlock,Tags[?Key==`Name`].Value|[0],State] --output table"
+  - name: security-groups
+    description: "Security group rules for a group"
+    cmd: "aws ec2 describe-security-group-rules --filter Name=group-id,Values={{sg_id}} --query SecurityGroupRules[].[IsEgress,IpProtocol,FromPort,ToPort,CidrIpv4,Description] --output table"
+    required_args: [sg_id]
+    truncate_at: 4000
+  - name: nacls
+    description: "Network ACL rules for a VPC"
+    cmd: "aws ec2 describe-network-acls --filter Name=vpc-id,Values={{vpc_id}} --query NetworkAcls[].Entries[].[RuleNumber,Protocol,RuleAction,CidrBlock,PortRange.From,PortRange.To] --output table"
+    required_args: [vpc_id]
+    truncate_at: 4000
+  - name: route-tables
+    description: "Route tables and their routes"
+    cmd: "aws ec2 describe-route-tables --filter Name=vpc-id,Values={{vpc_id}} --query RouteTables[].[RouteTableId,Routes[].[DestinationCidrBlock,GatewayId,NatGatewayId,State]] --output table"
+    required_args: [vpc_id]
+  - name: vpc-flow-logs
+    description: "VPC flow log configuration"
+    cmd: "aws ec2 describe-flow-logs --filter Name=resource-id,Values={{vpc_id}} --output table"
+    required_args: [vpc_id]
+  - name: waf-rules
+    description: "WAF web ACL rules"
+    cmd: "aws wafv2 list-web-acls --scope REGIONAL --query WebACLs[].[Name,Id,ARN] --output table"

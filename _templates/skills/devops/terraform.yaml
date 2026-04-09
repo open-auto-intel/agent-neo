@@ -1,0 +1,35 @@
+name: terraform
+description: "Terraform diagnostics: state, plan, outputs, workspace, drift detection"
+kind: command
+command:
+  binary: terraform
+ops:
+  - name: state-list
+    description: "List all resources in state"
+    cmd: "terraform state list"
+    truncate_at: 6000
+  - name: state-show
+    description: "Show details of a specific resource"
+    cmd: "terraform state show {{resource}}"
+    required_args: [resource]
+    truncate_at: 4000
+  - name: outputs
+    description: "Show all outputs (endpoints, IPs, ARNs)"
+    cmd: "terraform output -json"
+  - name: workspace
+    description: "Current workspace and list of all workspaces"
+    cmd: "terraform workspace show && terraform workspace list"
+  - name: plan
+    description: "Run terraform plan (detect drift, read-only)"
+    cmd: "terraform plan -no-color -input=false"
+    truncate_at: 8000
+  - name: providers
+    description: "List required providers and versions"
+    cmd: "terraform providers"
+  - name: validate
+    description: "Validate configuration syntax"
+    cmd: "terraform validate -json"
+  - name: graph
+    description: "Resource dependency graph (DOT format)"
+    cmd: "terraform graph"
+    truncate_at: 6000

@@ -1,0 +1,27 @@
+name: ollama-mgmt
+description: "Ollama LLM management: models, running instances, pull, VRAM usage, server health"
+kind: command
+command:
+  binary: ollama
+ops:
+  - name: list
+    description: "List installed models with size and quantization"
+    cmd: "ollama list"
+  - name: running
+    description: "Currently loaded models and their VRAM usage"
+    cmd: "ollama ps"
+  - name: show
+    description: "Model details (parameters, template, license, quantization)"
+    cmd: "ollama show {{model}}"
+    required_args: [model]
+    truncate_at: 4000
+  - name: pull
+    description: "Pull/update a model"
+    cmd: "ollama pull {{model}}"
+    required_args: [model]
+  - name: health
+    description: "Ollama server health and version"
+    cmd: "curl -sf http://localhost:11434/api/version && echo '' && curl -sf http://localhost:11434/api/tags | python3 -c 'import sys,json; d=json.load(sys.stdin); print(f\"{len(d.get(\"models\",[]))} models installed\")' 2>/dev/null"
+  - name: gpu-usage
+    description: "GPU VRAM allocated to Ollama models"
+    cmd: "ollama ps 2>/dev/null && echo '---' && nvidia-smi --query-compute-apps=pid,name,used_gpu_memory --format=csv,noheader 2>/dev/null | grep -i ollama"

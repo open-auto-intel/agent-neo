@@ -1,0 +1,80 @@
+name: bmc
+description: "BMC/iDRAC/iLO management: power control, console, firmware, network config, virtual media, lifecycle logs"
+kind: command
+command:
+  binary: ipmitool
+ops:
+  - name: info
+    description: "BMC device info (firmware, manufacturer, GUID)"
+    cmd: "ipmitool -I lanplus -H {{bmc_host}} -U {{user}} -P {{pass}} mc info"
+    required_args: [bmc_host, user, pass]
+  - name: power-status
+    description: "Current power state (on/off)"
+    cmd: "ipmitool -I lanplus -H {{bmc_host}} -U {{user}} -P {{pass}} power status"
+    required_args: [bmc_host, user, pass]
+  - name: power-on
+    description: "Power on the server"
+    cmd: "ipmitool -I lanplus -H {{bmc_host}} -U {{user}} -P {{pass}} power on"
+    required_args: [bmc_host, user, pass]
+  - name: power-off
+    description: "Graceful power off (ACPI shutdown)"
+    cmd: "ipmitool -I lanplus -H {{bmc_host}} -U {{user}} -P {{pass}} power soft"
+    required_args: [bmc_host, user, pass]
+  - name: power-cycle
+    description: "Power cycle (hard reboot)"
+    cmd: "ipmitool -I lanplus -H {{bmc_host}} -U {{user}} -P {{pass}} power cycle"
+    required_args: [bmc_host, user, pass]
+  - name: sensors
+    description: "All sensor readings (temperature, voltage, fan, power)"
+    cmd: "ipmitool -I lanplus -H {{bmc_host}} -U {{user}} -P {{pass}} sensor list"
+    required_args: [bmc_host, user, pass]
+    truncate_at: 6000
+  - name: sel
+    description: "System Event Log (hardware errors, boot events, power events)"
+    cmd: "ipmitool -I lanplus -H {{bmc_host}} -U {{user}} -P {{pass}} sel list"
+    required_args: [bmc_host, user, pass]
+    truncate_at: 6000
+  - name: sel-clear
+    description: "Clear the System Event Log"
+    cmd: "ipmitool -I lanplus -H {{bmc_host}} -U {{user}} -P {{pass}} sel clear"
+    required_args: [bmc_host, user, pass]
+  - name: lan
+    description: "BMC network configuration (IP, MAC, gateway)"
+    cmd: "ipmitool -I lanplus -H {{bmc_host}} -U {{user}} -P {{pass}} lan print 1"
+    required_args: [bmc_host, user, pass]
+  - name: users
+    description: "List BMC user accounts"
+    cmd: "ipmitool -I lanplus -H {{bmc_host}} -U {{user}} -P {{pass}} user list 1"
+    required_args: [bmc_host, user, pass]
+  - name: sol-activate
+    description: "Activate Serial-over-LAN console (interactive)"
+    cmd: "ipmitool -I lanplus -H {{bmc_host}} -U {{user}} -P {{pass}} sol activate"
+    required_args: [bmc_host, user, pass]
+  - name: boot-bios
+    description: "Set next boot to BIOS setup"
+    cmd: "ipmitool -I lanplus -H {{bmc_host}} -U {{user}} -P {{pass}} chassis bootdev bios"
+    required_args: [bmc_host, user, pass]
+  - name: boot-pxe
+    description: "Set next boot to PXE"
+    cmd: "ipmitool -I lanplus -H {{bmc_host}} -U {{user}} -P {{pass}} chassis bootdev pxe"
+    required_args: [bmc_host, user, pass]
+  - name: idrac-health
+    description: "Dell iDRAC system health via racadm (Dell servers only)"
+    cmd: "racadm -r {{bmc_host}} -u {{user}} -p {{pass}} getraclog -c 30"
+    required_args: [bmc_host, user, pass]
+    truncate_at: 4000
+  - name: idrac-storage
+    description: "Dell iDRAC storage controller and disk status"
+    cmd: "racadm -r {{bmc_host}} -u {{user}} -p {{pass}} storage get pdisks -o"
+    required_args: [bmc_host, user, pass]
+    truncate_at: 4000
+  - name: ilo-health
+    description: "HPE iLO health summary via hponcfg/ilorest (HPE servers only)"
+    cmd: "ilorest --url {{bmc_host}} -u {{user}} -p {{pass}} serverinfo --fans --temps --power"
+    required_args: [bmc_host, user, pass]
+    truncate_at: 4000
+  - name: redfish
+    description: "Redfish API health check (vendor-agnostic BMC standard)"
+    cmd: "curl -sk -u {{user}}:{{pass}} https://{{bmc_host}}/redfish/v1/Systems/1 | python3 -m json.tool"
+    required_args: [bmc_host, user, pass]
+    truncate_at: 4000

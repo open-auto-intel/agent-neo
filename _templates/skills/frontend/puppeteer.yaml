@@ -1,0 +1,33 @@
+name: puppeteer
+description: "Headless browser automation: screenshot, DOM query, network intercept, performance audit, accessibility"
+kind: command
+command:
+  binary: npx
+ops:
+  - name: screenshot
+    description: "Take a screenshot of a URL"
+    cmd: "npx puppeteer screenshot {{url}} --output /tmp/neo-screenshot.png --viewport 1920x1080"
+    required_args: [url]
+  - name: pdf
+    description: "Generate PDF of a page"
+    cmd: "npx puppeteer pdf {{url}} --output /tmp/neo-page.pdf"
+    required_args: [url]
+  - name: lighthouse
+    description: "Run Lighthouse performance audit"
+    cmd: "npx lighthouse {{url}} --output json --quiet --chrome-flags='--headless --no-sandbox'"
+    required_args: [url]
+    truncate_at: 8000
+  - name: accessibility
+    description: "Run accessibility audit (axe-core)"
+    cmd: "npx @axe-core/cli {{url}} --stdout"
+    required_args: [url]
+    truncate_at: 6000
+  - name: links
+    description: "Check for broken links on a page"
+    cmd: "npx broken-link-checker {{url}} --ordered --recursive --exclude-external"
+    required_args: [url]
+    truncate_at: 6000
+  - name: har
+    description: "Capture network HAR (HTTP Archive) for a page load"
+    cmd: "npx puppeteer har {{url}} --output /tmp/neo-trace.har"
+    required_args: [url]

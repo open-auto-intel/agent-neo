@@ -1,0 +1,139 @@
+# neo.yaml — Agent Neo configuration
+# Copy to your project root and customize for your environment.
+# All secrets should use ${ENV_VAR} syntax or be set via NEO_* env vars.
+
+agent:
+  name: neo
+  listen: ":8084"
+  log_file: "agent-neo.log"
+  autonomy_level: 1  # 0=observe, 1=report, 2=investigate, 3=propose, 4=autonomous, 5=deploy
+  sweep_interval: 300  # seconds between T1 sweeps
+
+llm:
+  ollama:
+    url: "http://localhost:11434"
+    model: "qwen3.5:latest"       # T1 pre-screen (fast, cheap)
+    full_model: "qwen3-coder:30b" # T2 deep investigation (capable, tool-use)
+  claude:
+    enabled: false
+    path: "claude"
+    model: "sonnet"
+
+tiers:
+  t2:
+    enabled: true
+    interval: 900        # 15 minutes
+    max_iterations: 15
+  t3:
+    enabled: false
+    interval: 3600       # 60 minutes
+    max_budget_usd: 5.0
+    auto_merge: false
+
+providers:
+  issues: gitlab         # gitlab | github
+  deploy: gitlab_ci
+  notify: pushover       # pushover | webhook
+  observe_metrics: prometheus
+  observe_logs: loki
+  alerts: grafana
+  state: sqlite          # sqlite | mysql
+  similarity: qdrant     # qdrant | none
+
+# --- Issue trackers (configure one) ---
+
+gitlab:
+  url: "${GITLAB_URL}"
+  token: "${GITLAB_TOKEN}"
+  project_id: 1
+  username: "agent-neo"
+  service_projects:
+    my-api: 2
+    my-worker: 3
+
+# github:
+#   token: "${GITHUB_TOKEN}"     # optional if gh CLI is authenticated
+#   owner: "my-org"
+#   repo: "my-platform"
+#   # When owner+repo are set, the GitHub observer auto-activates using gh CLI.
+#   # It watches: open issues (neo-agent label), failing CI workflows,
+#   # stale PRs (7+ days), and Dependabot security alerts.
+#   # Requires: gh CLI installed and `gh auth login` completed.
+
+# --- Observability ---
+
+prometheus:
+  url: "${PROMETHEUS_URL:-http://localhost:9090}"
+  # Custom queries checked on every sweep:
+  # queries:
+  #   - name: "service_down"
+  #     query: 'up{job="my-app"}'
+  #     threshold_below: 1
+  #     severity: critical
+  #     service: "my-app"
+
+loki:
+  url: "${LOKI_URL:-http://localhost:3100}"
+
+grafana:
+  url: "${GRAFANA_URL:-http://localhost:3000}"
+  token: "${GRAFANA_TOKEN}"
+
+# --- Notifications ---
+
+pushover:
+  token: "${PUSHOVER_TOKEN}"
+  user: "${PUSHOVER_USER}"
+
+# webhook:
+#   url: "${SLACK_WEBHOOK_URL}"
+#   channel: "#neo-alerts"
+
+# --- Database (for state: mysql) ---
+
+# database:
+#   host: "${DB_HOST:-localhost}"
+#   port: "3306"
+#   user: "${DB_USER}"
+#   pass: "${DB_PASS}"
+#   name: "neo"
+
+# --- Infrastructure ---
+
+infra:
+  ssh_user: "neo"
+  ssh_key: "~/.ssh/neo-key"
+  hosts:
+    app-1: "10.0.0.10"
+    app-2: "10.0.0.11"
+    db-1:  "10.0.0.20"
+
+# --- Services to monitor ---
+
+services:
+  - name: "my-api"
+    dir: "../my-api"
+    systemd_unit: "my-api"
+    ports: [8080]
+  - name: "my-worker"
+    dir: "../my-worker"
+    systemd_unit: "my-worker"
+
+# --- Safety rules ---
+
+safety:
+  human_required:
+    services: ["production-db"]
+    actions: ["schema_change", "deploy"]
+  autonomous:
+    services: ["staging-*"]
+    actions: ["restart", "code_change"]
+
+# --- Vector store (optional) ---
+
+embeddings:
+  url: "http://localhost:8090"
+qdrant:
+  url: "http://localhost:6333"
+pushgateway:
+  url: "http://localhost:9091"

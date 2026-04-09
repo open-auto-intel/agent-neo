@@ -1,0 +1,33 @@
+name: rabbitmq
+description: "RabbitMQ diagnostics: queues, connections, exchanges, consumers, node health"
+kind: http
+http:
+  base_url: "${RABBITMQ_URL}"
+  auth_type: basic
+  auth_env_var: "RABBITMQ_CREDS"
+  timeout_secs: 10
+ops:
+  - name: overview
+    description: "Cluster overview (message rates, queue totals, node list)"
+    path: /api/overview
+  - name: queues
+    description: "All queues with message count and consumer count"
+    path: /api/queues?columns=name,messages,consumers,state,message_stats.publish_details.rate
+    truncate_at: 6000
+  - name: connections
+    description: "Active connections"
+    path: /api/connections?columns=name,state,channels,recv_oct_details.rate,send_oct_details.rate
+    truncate_at: 4000
+  - name: exchanges
+    description: "List exchanges"
+    path: /api/exchanges?columns=name,type,message_stats.publish_in_details.rate
+  - name: consumers
+    description: "Active consumers"
+    path: /api/consumers
+    truncate_at: 4000
+  - name: nodes
+    description: "Node health and resource usage"
+    path: /api/nodes?columns=name,running,mem_used,disk_free,fd_used,sockets_used,proc_used
+  - name: health
+    description: "Health check endpoint"
+    path: /api/health/checks/alarms

@@ -1,0 +1,26 @@
+name: mistral
+description: "Mistral AI API: models, fine-tuning jobs, agents, usage, billing"
+kind: http
+http:
+  base_url: "https://api.mistral.ai/v1"
+  auth_type: bearer
+  auth_env_var: "MISTRAL_API_KEY"
+  timeout_secs: 15
+ops:
+  - name: models
+    description: "List available Mistral models"
+    path: /models
+    truncate_at: 4000
+  - name: fine-tunes
+    description: "List fine-tuning jobs"
+    path: /fine_tuning/jobs
+  - name: fine-tune-detail
+    description: "Fine-tuning job status and metrics"
+    path: /fine_tuning/jobs/{{job_id}}
+    required_args: [job_id]
+  - name: agents
+    description: "List agents (le Chat agents)"
+    path: /agents
+  - name: health
+    description: "API health check"
+    path: /models

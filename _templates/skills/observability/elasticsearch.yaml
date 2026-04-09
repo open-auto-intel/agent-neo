@@ -1,0 +1,37 @@
+name: elasticsearch
+description: "Elasticsearch diagnostics: cluster health, node stats, index stats, pending tasks, shard allocation"
+kind: http
+http:
+  base_url: "${ELASTICSEARCH_URL}"
+  timeout_secs: 15
+ops:
+  - name: health
+    description: "Cluster health (green/yellow/red, shard counts)"
+    path: /_cluster/health
+  - name: nodes
+    description: "Node stats (CPU, memory, disk, JVM heap)"
+    path: /_cat/nodes?v&h=name,ip,heap.percent,ram.percent,cpu,load_1m,disk.used_percent,node.role
+  - name: indices
+    description: "Index list with doc count and size"
+    path: /_cat/indices?v&s=store.size:desc&h=index,health,status,docs.count,store.size
+  - name: shards
+    description: "Shard allocation (unassigned shards indicate problems)"
+    path: /_cat/shards?v&s=state&h=index,shard,prirep,state,node,docs,store
+    truncate_at: 6000
+  - name: pending-tasks
+    description: "Pending cluster tasks"
+    path: /_cluster/pending_tasks
+  - name: thread-pool
+    description: "Thread pool stats (rejected = capacity issue)"
+    path: /_cat/thread_pool?v&h=node_name,name,active,rejected,completed
+    truncate_at: 4000
+  - name: allocation
+    description: "Disk allocation per node"
+    path: /_cat/allocation?v&h=node,shards,disk.indices,disk.used,disk.avail,disk.percent
+  - name: recovery
+    description: "Active shard recoveries"
+    path: /_cat/recovery?v&active_only=true
+  - name: hot-threads
+    description: "Hot threads (CPU-intensive operations)"
+    path: /_nodes/hot_threads
+    truncate_at: 6000

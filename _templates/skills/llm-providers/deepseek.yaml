@@ -1,0 +1,18 @@
+name: deepseek
+description: "DeepSeek API: model list, inference health, usage (OpenAI-compatible)"
+kind: http
+http:
+  base_url: "https://api.deepseek.com/v1"
+  auth_type: bearer
+  auth_env_var: "DEEPSEEK_API_KEY"
+  timeout_secs: 15
+ops:
+  - name: models
+    description: "List available DeepSeek models"
+    path: /models
+  - name: health
+    description: "API health check"
+    path: /models
+  - name: balance
+    description: "Check API credit balance"
+    path: /user/balance

@@ -1,0 +1,31 @@
+name: pagerduty
+description: "PagerDuty: list incidents, on-call schedule, services health, escalation policies"
+kind: http
+http:
+  base_url: "https://api.pagerduty.com"
+  auth_type: bearer
+  auth_env_var: "PAGERDUTY_TOKEN"
+  headers:
+    Content-Type: "application/json"
+  timeout_secs: 10
+ops:
+  - name: incidents
+    description: "List open incidents"
+    path: /incidents?statuses[]=triggered&statuses[]=acknowledged&limit=20
+  - name: oncall
+    description: "Current on-call schedule"
+    path: /oncalls?limit=20
+  - name: services
+    description: "List services with status"
+    path: /services?limit=50
+  - name: service
+    description: "Get specific service details"
+    path: /services/{{service_id}}
+    required_args: [service_id]
+  - name: recent
+    description: "Recently resolved incidents (last 24h)"
+    path: /incidents?statuses[]=resolved&since={{since}}&limit=20
+    required_args: [since]
+  - name: escalation-policies
+    description: "List escalation policies"
+    path: /escalation_policies?limit=20

@@ -1,0 +1,36 @@
+name: activemq
+description: "ActiveMQ diagnostics: queues, topics, consumers, DLQ, connections, broker health"
+kind: http
+http:
+  base_url: "${ACTIVEMQ_URL:-http://localhost:8161}"
+  auth_type: basic
+  auth_env_var: "ACTIVEMQ_CREDS"
+  timeout_secs: 10
+ops:
+  - name: broker
+    description: "Broker health and version"
+    path: /api/jolokia/read/org.apache.activemq:type=Broker,brokerName=localhost
+  - name: queues
+    description: "All queues with message count, consumers, enqueue/dequeue rates"
+    path: /api/jolokia/read/org.apache.activemq:type=Broker,brokerName=localhost/Queues
+    truncate_at: 6000
+  - name: topics
+    description: "All topics with subscriber count"
+    path: /api/jolokia/read/org.apache.activemq:type=Broker,brokerName=localhost/Topics
+    truncate_at: 4000
+  - name: queue-detail
+    description: "Specific queue depth, consumers, and message stats"
+    path: /api/jolokia/read/org.apache.activemq:type=Broker,brokerName=localhost,destinationType=Queue,destinationName={{queue}}
+    required_args: [queue]
+  - name: dlq
+    description: "Dead letter queue message count"
+    path: /api/jolokia/read/org.apache.activemq:type=Broker,brokerName=localhost,destinationType=Queue,destinationName=ActiveMQ.DLQ/QueueSize
+  - name: connections
+    description: "Active connections"
+    path: /api/jolokia/read/org.apache.activemq:type=Broker,brokerName=localhost/CurrentConnectionsCount
+  - name: memory
+    description: "Broker memory usage percentage"
+    path: /api/jolokia/read/org.apache.activemq:type=Broker,brokerName=localhost/MemoryPercentUsage
+  - name: store
+    description: "Message store usage percentage"
+    path: /api/jolokia/read/org.apache.activemq:type=Broker,brokerName=localhost/StorePercentUsage

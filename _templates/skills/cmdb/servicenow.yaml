@@ -1,0 +1,40 @@
+name: servicenow
+description: "ServiceNow CMDB: CIs, relationships, incidents, changes, CMDB health, asset lifecycle"
+kind: http
+http:
+  base_url: "${SERVICENOW_URL}"
+  auth_type: basic
+  auth_env_var: "SERVICENOW_CREDS"
+  timeout_secs: 15
+ops:
+  - name: servers
+    description: "List server CIs with status, location, OS, warranty"
+    path: /api/now/table/cmdb_ci_server?sysparm_limit=50&sysparm_fields=name,ip_address,os,location,operational_status,warranty_expiration,serial_number,manufacturer
+    truncate_at: 6000
+  - name: ci-detail
+    description: "Full CI record by name or sys_id"
+    path: /api/now/table/cmdb_ci?sysparm_query=name={{name}}&sysparm_limit=1
+    required_args: [name]
+  - name: relationships
+    description: "CI relationships (depends on, runs on, connected to)"
+    path: /api/now/table/cmdb_rel_ci?sysparm_query=parent={{ci_id}}&sysparm_limit=50&sysparm_fields=parent,child,type
+    required_args: [ci_id]
+    truncate_at: 4000
+  - name: services
+    description: "Business services and their CIs"
+    path: /api/now/table/cmdb_ci_service?sysparm_limit=50&sysparm_fields=name,operational_status,owned_by,service_classification
+  - name: incidents
+    description: "Recent incidents"
+    path: /api/now/table/incident?sysparm_query=active=true&sysparm_limit=20&sysparm_fields=number,short_description,priority,state,assigned_to,cmdb_ci
+  - name: changes
+    description: "Recent change requests"
+    path: /api/now/table/change_request?sysparm_query=active=true&sysparm_limit=20&sysparm_fields=number,short_description,type,state,cmdb_ci,start_date,end_date
+  - name: warranty
+    description: "Assets with warranty expiring in next 90 days"
+    path: /api/now/table/cmdb_ci_server?sysparm_query=warranty_expiration<javascript:gs.daysAgo(-90)&sysparm_fields=name,serial_number,warranty_expiration,manufacturer,model_id
+  - name: network
+    description: "Network devices (switches, routers, firewalls)"
+    path: /api/now/table/cmdb_ci_netgear?sysparm_limit=50&sysparm_fields=name,ip_address,manufacturer,model_id,operational_status,location
+  - name: applications
+    description: "Application CIs"
+    path: /api/now/table/cmdb_ci_appl?sysparm_limit=50&sysparm_fields=name,version,operational_status,owned_by,business_criticality

@@ -1,0 +1,64 @@
+name: openstack
+description: "OpenStack diagnostics: Nova VMs, Neutron networking, Cinder volumes, Keystone auth, Glance images, Heat stacks"
+kind: command
+command:
+  binary: openstack
+ops:
+  - name: servers
+    description: "List compute instances with status, flavor, IP, host"
+    cmd: "openstack server list --long -f table"
+    truncate_at: 6000
+  - name: server-detail
+    description: "Detailed info for a specific instance"
+    cmd: "openstack server show {{server}} -f table"
+    required_args: [server]
+  - name: hypervisors
+    description: "Hypervisor list with vCPU/memory/disk usage"
+    cmd: "openstack hypervisor list --long -f table"
+  - name: hypervisor-stats
+    description: "Aggregate hypervisor resource summary"
+    cmd: "openstack hypervisor stats show -f table"
+  - name: flavors
+    description: "Available instance flavors"
+    cmd: "openstack flavor list --long -f table"
+  - name: networks
+    description: "Neutron networks and subnets"
+    cmd: "openstack network list -f table && echo '---' && openstack subnet list -f table"
+    truncate_at: 4000
+  - name: routers
+    description: "Neutron routers and their external gateways"
+    cmd: "openstack router list -f table"
+  - name: security-groups
+    description: "Security group rules"
+    cmd: "openstack security group list -f table"
+    truncate_at: 4000
+  - name: floating-ips
+    description: "Floating IP allocations"
+    cmd: "openstack floating ip list -f table"
+  - name: volumes
+    description: "Cinder block storage volumes"
+    cmd: "openstack volume list --long -f table"
+    truncate_at: 4000
+  - name: volume-types
+    description: "Available volume types (storage backends)"
+    cmd: "openstack volume type list -f table"
+  - name: images
+    description: "Glance images available for boot"
+    cmd: "openstack image list -f table"
+    truncate_at: 4000
+  - name: services
+    description: "OpenStack service catalog and endpoint status"
+    cmd: "openstack service list -f table && echo '---' && openstack endpoint list -f table"
+    truncate_at: 4000
+  - name: compute-services
+    description: "Nova compute service status per host (enabled/disabled, up/down)"
+    cmd: "openstack compute service list -f table"
+  - name: quotas
+    description: "Project quota usage (vCPU, memory, volumes, floating IPs)"
+    cmd: "openstack quota show -f table"
+  - name: stacks
+    description: "Heat orchestration stacks"
+    cmd: "openstack stack list -f table 2>/dev/null || echo 'Heat not available'"
+  - name: alarms
+    description: "Aodh/Ceilometer alarms"
+    cmd: "openstack alarm list -f table 2>/dev/null || echo 'Aodh not available'"

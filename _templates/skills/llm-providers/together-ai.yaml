@@ -1,0 +1,23 @@
+name: together-ai
+description: "Together AI API: model catalog, fine-tuning, inference, billing"
+kind: http
+http:
+  base_url: "https://api.together.xyz/v1"
+  auth_type: bearer
+  auth_env_var: "TOGETHER_API_KEY"
+  timeout_secs: 15
+ops:
+  - name: models
+    description: "List available models with pricing"
+    path: /models
+    truncate_at: 6000
+  - name: fine-tunes
+    description: "List fine-tuning jobs"
+    path: /fine-tunes
+  - name: fine-tune-detail
+    description: "Fine-tuning job status"
+    path: /fine-tunes/{{job_id}}
+    required_args: [job_id]
+  - name: health
+    description: "API connectivity check"
+    path: /models

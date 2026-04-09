@@ -1,0 +1,18 @@
+name: anthropic-api
+description: "Anthropic Claude API diagnostics: model availability, usage, rate limits"
+kind: command
+command:
+  binary: curl
+ops:
+  - name: models
+    description: "Check available Claude models"
+    cmd: "curl -sf https://api.anthropic.com/v1/models -H 'x-api-key: {{api_key}}' -H 'anthropic-version: 2023-06-01' | python3 -m json.tool 2>/dev/null"
+    required_args: [api_key]
+  - name: health
+    description: "API connectivity check (quick message)"
+    cmd: "curl -sf -X POST https://api.anthropic.com/v1/messages -H 'x-api-key: {{api_key}}' -H 'anthropic-version: 2023-06-01' -H 'content-type: application/json' -d '{\"model\":\"claude-haiku-4-5-20251001\",\"max_tokens\":10,\"messages\":[{\"role\":\"user\",\"content\":\"ping\"}]}' | python3 -c 'import sys,json; r=json.load(sys.stdin); print(f\"OK: {r.get(\"model\",\"?\")} responded, usage: {r.get(\"usage\",{})}\")' 2>/dev/null"
+    required_args: [api_key]
+  - name: rate-limits
+    description: "Check current rate limit headers"
+    cmd: "curl -sI -X POST https://api.anthropic.com/v1/messages -H 'x-api-key: {{api_key}}' -H 'anthropic-version: 2023-06-01' -H 'content-type: application/json' -d '{\"model\":\"claude-haiku-4-5-20251001\",\"max_tokens\":1,\"messages\":[{\"role\":\"user\",\"content\":\".\"}]}' | grep -iE 'x-ratelimit|retry-after'"
+    required_args: [api_key]

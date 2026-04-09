@@ -1,0 +1,20 @@
+name: groq
+description: "Groq API: model list, inference health, rate limits (fastest LLM inference)"
+kind: http
+http:
+  base_url: "https://api.groq.com/openai/v1"
+  auth_type: bearer
+  auth_env_var: "GROQ_API_KEY"
+  timeout_secs: 10
+ops:
+  - name: models
+    description: "List available Groq models"
+    path: /models
+    truncate_at: 4000
+  - name: health
+    description: "API health check (quick completion)"
+    path: /chat/completions
+    method: POST
+  - name: rate-limits
+    description: "Check current rate limit headers"
+    path: /models

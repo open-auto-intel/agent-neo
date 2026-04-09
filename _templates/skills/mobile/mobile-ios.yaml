@@ -1,0 +1,31 @@
+name: mobile-ios
+description: "iOS development diagnostics: Xcode build, simulators, provisioning profiles, CocoaPods, Fastlane"
+kind: command
+command:
+  binary: xcodebuild
+ops:
+  - name: build-test
+    description: "Run xcodebuild test (dry run check)"
+    cmd: "xcodebuild -workspace {{workspace}} -scheme {{scheme}} -destination platform=iOS Simulator,name=iPhone 16 build-for-testing"
+    required_args: [workspace, scheme]
+  - name: simulators
+    description: "List available iOS simulators"
+    cmd: "xcrun simctl list devices available"
+  - name: provisioning
+    description: "List installed provisioning profiles"
+    cmd: "ls -la ~/Library/MobileDevice/Provisioning\\ Profiles/"
+  - name: pods
+    description: "Check CocoaPods status"
+    cmd: "pod outdated"
+  - name: spm
+    description: "Swift Package Manager dependency status"
+    cmd: "swift package show-dependencies"
+  - name: fastlane-lanes
+    description: "List Fastlane lanes"
+    cmd: "fastlane lanes"
+  - name: certificates
+    description: "List code signing certificates"
+    cmd: "security find-identity -v -p codesigning"
+  - name: xcode-version
+    description: "Active Xcode version and path"
+    cmd: "xcode-select -p && xcodebuild -version"

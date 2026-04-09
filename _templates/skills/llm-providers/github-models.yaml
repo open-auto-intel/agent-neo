@@ -1,0 +1,16 @@
+name: github-models
+description: "GitHub Models API: model catalog, inference health (Azure-hosted models via GitHub)"
+kind: http
+http:
+  base_url: "https://models.inference.ai.azure.com"
+  auth_type: bearer
+  auth_env_var: "GITHUB_TOKEN"
+  timeout_secs: 15
+ops:
+  - name: models
+    description: "List available models"
+    path: /models
+    truncate_at: 6000
+  - name: health
+    description: "API connectivity check"
+    path: /models

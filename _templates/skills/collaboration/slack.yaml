@@ -1,0 +1,32 @@
+name: slack
+description: "Slack: post messages, list channels, search messages, check bot status"
+kind: http
+http:
+  base_url: "https://slack.com/api"
+  auth_type: bearer
+  auth_env_var: "SLACK_BOT_TOKEN"
+  timeout_secs: 10
+ops:
+  - name: channels
+    description: "List channels the bot is in"
+    path: /conversations.list?types=public_channel,private_channel&limit=100
+  - name: post
+    description: "Post a message to a channel"
+    path: /chat.postMessage
+    method: POST
+    required_args: [channel, text]
+  - name: search
+    description: "Search messages"
+    path: /search.messages?query={{query}}&count=20
+    required_args: [query]
+  - name: history
+    description: "Channel message history (last 20)"
+    path: /conversations.history?channel={{channel}}&limit=20
+    required_args: [channel]
+    truncate_at: 6000
+  - name: users
+    description: "List workspace users"
+    path: /users.list?limit=100
+  - name: status
+    description: "Bot auth status and permissions"
+    path: /auth.test

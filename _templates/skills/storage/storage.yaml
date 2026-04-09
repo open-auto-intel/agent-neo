@@ -1,0 +1,62 @@
+name: storage
+description: "Storage diagnostics: iSCSI, FC, multipath, LUN mapping, NAS (Synology/QNAP/TrueNAS), ZFS, LVM, NVMe"
+kind: command
+command:
+  binary: bash
+ops:
+  - name: iscsi-sessions
+    description: "Active iSCSI sessions and targets"
+    cmd: "iscsiadm -m session -P 3 2>/dev/null || echo 'iSCSI not configured'"
+    truncate_at: 4000
+  - name: iscsi-targets
+    description: "Discover iSCSI targets on a portal"
+    cmd: "iscsiadm -m discovery -t sendtargets -p {{portal}} 2>/dev/null"
+    required_args: [portal]
+  - name: fc-hosts
+    description: "Fibre Channel HBA status and WWPNs"
+    cmd: "for host in /sys/class/fc_host/host*; do echo \"=== $(basename $host) ===\"; cat $host/port_name $host/port_state $host/speed 2>/dev/null; done"
+  - name: multipath
+    description: "Device-mapper multipath status (active paths, failover)"
+    cmd: "multipath -ll 2>/dev/null || echo 'multipath not configured'"
+    truncate_at: 4000
+  - name: luns
+    description: "SCSI LUN mapping (host → target → LUN)"
+    cmd: "lsscsi -s 2>/dev/null || cat /proc/scsi/scsi 2>/dev/null"
+    truncate_at: 4000
+  - name: nvme
+    description: "NVMe devices and namespaces"
+    cmd: "nvme list 2>/dev/null || echo 'nvme-cli not installed'"
+  - name: nvme-smart
+    description: "NVMe SMART health for a device"
+    cmd: "nvme smart-log /dev/{{device}} 2>/dev/null"
+    required_args: [device]
+  - name: lvm
+    description: "LVM physical volumes, volume groups, logical volumes"
+    cmd: "pvs 2>/dev/null && echo '---' && vgs 2>/dev/null && echo '---' && lvs 2>/dev/null"
+  - name: zfs-pools
+    description: "ZFS pool status, health, and space"
+    cmd: "zpool list 2>/dev/null && echo '---' && zpool status 2>/dev/null"
+    truncate_at: 4000
+  - name: zfs-datasets
+    description: "ZFS datasets with compression, dedup, quota"
+    cmd: "zfs list -o name,used,avail,refer,compression,dedup,quota 2>/dev/null"
+    truncate_at: 4000
+  - name: synology
+    description: "Synology NAS status via API (DSM 7+)"
+    cmd: "curl -sf -b /tmp/neo-syno-cookie 'https://{{host}}:5001/webapi/entry.cgi?api=SYNO.Core.System.Status&version=1&method=get' 2>/dev/null || echo 'Synology API not reachable — try SNMP'"
+    required_args: [host]
+  - name: truenas
+    description: "TrueNAS/FreeNAS status via API"
+    cmd: "curl -sf -H 'Authorization: Bearer {{api_key}}' 'https://{{host}}/api/v2.0/system/info' 2>/dev/null"
+    required_args: [host, api_key]
+  - name: qnap
+    description: "QNAP NAS system status via API"
+    cmd: "curl -sf 'https://{{host}}:443/cgi-bin/management/manaRequest.cgi?subfunc=sysinfo&sid={{sid}}' 2>/dev/null || echo 'QNAP API not reachable — try SNMP'"
+    required_args: [host, sid]
+  - name: fstab
+    description: "Persistent mounts (NFS, iSCSI, CIFS, local)"
+    cmd: "cat /etc/fstab | grep -v '^#' | grep -v '^$'"
+  - name: mounts
+    description: "Currently mounted filesystems with type and options"
+    cmd: "mount | column -t"
+    truncate_at: 4000

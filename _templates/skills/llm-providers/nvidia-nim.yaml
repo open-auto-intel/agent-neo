@@ -1,0 +1,21 @@
+name: nvidia-nim
+description: "NVIDIA NIM API: model catalog, inference health, available endpoints, usage"
+kind: http
+http:
+  base_url: "https://integrate.api.nvidia.com/v1"
+  auth_type: bearer
+  auth_env_var: "NVIDIA_API_KEY"
+  timeout_secs: 15
+ops:
+  - name: models
+    description: "List available NIM models"
+    path: /models
+    truncate_at: 6000
+  - name: health
+    description: "API connectivity check (quick completion)"
+    path: /chat/completions
+    method: POST
+  - name: model-detail
+    description: "Model info and capabilities"
+    path: /models/{{model}}
+    required_args: [model]

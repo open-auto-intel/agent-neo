@@ -1,0 +1,29 @@
+name: iis
+description: "IIS diagnostics: sites, app pools, request tracing, logs, SSL certificates"
+kind: command
+command:
+  binary: powershell
+ops:
+  - name: sites
+    description: "List all IIS websites with bindings and state"
+    cmd: "powershell -Command Import-Module WebAdministration; Get-Website | Format-Table Name,ID,State,PhysicalPath,@{N='Bindings';E={$_.bindings.Collection.bindingInformation}} -AutoSize"
+  - name: app-pools
+    description: "Application pool status and worker processes"
+    cmd: "powershell -Command Import-Module WebAdministration; Get-ChildItem IIS:\\AppPools | ForEach-Object { $wp = Get-ChildItem IIS:\\AppPools\\$($_.Name)\\WorkerProcesses; [PSCustomObject]@{Name=$_.Name;State=$_.State;Runtime=$_.managedRuntimeVersion;PID=if($wp){$wp.processId}else{'none'}} } | Format-Table -AutoSize"
+  - name: requests
+    description: "Currently executing requests"
+    cmd: "powershell -Command Get-WebRequest | Format-Table -AutoSize"
+  - name: failed-requests
+    description: "Failed request tracing logs (last 20)"
+    cmd: "powershell -Command Get-ChildItem C:\\inetpub\\logs\\FailedReqLogFiles -Recurse -Filter *.xml | Sort-Object LastWriteTime -Descending | Select-Object -First 20 Name,LastWriteTime,Length | Format-Table -AutoSize"
+  - name: logs
+    description: "Recent IIS log entries for a site"
+    cmd: "powershell -Command Get-Content (Get-ChildItem C:\\inetpub\\logs\\LogFiles\\W3SVC{{site_id}} -Filter *.log | Sort-Object LastWriteTime -Descending | Select-Object -First 1).FullName -Tail 50"
+    required_args: [site_id]
+    truncate_at: 6000
+  - name: ssl
+    description: "SSL certificate bindings and expiry dates"
+    cmd: "powershell -Command Get-ChildItem Cert:\\LocalMachine\\My | Where-Object {$_.NotAfter -gt (Get-Date)} | Select-Object Subject,NotAfter,Thumbprint | Format-Table -AutoSize"
+  - name: recycling
+    description: "App pool recycling settings and history"
+    cmd: "powershell -Command Import-Module WebAdministration; Get-ChildItem IIS:\\AppPools | ForEach-Object { [PSCustomObject]@{Name=$_.Name;RecycleTime=$_.recycling.periodicRestart.time;RecycleMemory=$_.recycling.periodicRestart.memory;RecycleRequests=$_.recycling.periodicRestart.requests} } | Format-Table -AutoSize"

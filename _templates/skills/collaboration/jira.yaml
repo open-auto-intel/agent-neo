@@ -1,0 +1,43 @@
+name: jira
+description: "Jira diagnostics: search issues, sprint status, board health, project stats, SLA metrics"
+kind: http
+http:
+  base_url: "${JIRA_URL}"
+  auth_type: basic
+  auth_env_var: "JIRA_TOKEN"
+  timeout_secs: 15
+ops:
+  - name: search
+    description: "JQL search for issues"
+    path: /rest/api/3/search?jql={{jql}}&maxResults=20&fields=key,summary,status,assignee,priority,updated
+    required_args: [jql]
+    truncate_at: 6000
+  - name: issue
+    description: "Get full issue details"
+    path: /rest/api/3/issue/{{key}}?fields=key,summary,status,assignee,priority,description,comment,labels
+    required_args: [key]
+    truncate_at: 4000
+  - name: sprint
+    description: "Active sprint issues for a board"
+    path: /rest/agile/1.0/board/{{board_id}}/sprint?state=active
+    required_args: [board_id]
+  - name: sprint-issues
+    description: "Issues in a specific sprint"
+    path: /rest/agile/1.0/sprint/{{sprint_id}}/issue?maxResults=50&fields=key,summary,status,assignee,story_points
+    required_args: [sprint_id]
+    truncate_at: 6000
+  - name: my-issues
+    description: "Issues assigned to current user"
+    path: /rest/api/3/search?jql=assignee=currentUser()+AND+status!=Done&maxResults=20&fields=key,summary,status,priority
+  - name: created-today
+    description: "Issues created today"
+    path: /rest/api/3/search?jql=created>=startOfDay()&maxResults=20&fields=key,summary,status,priority,creator
+  - name: overdue
+    description: "Overdue issues (past due date)"
+    path: /rest/api/3/search?jql=duedate<now()+AND+status!=Done&maxResults=20&fields=key,summary,status,duedate,assignee
+  - name: boards
+    description: "List all boards"
+    path: /rest/agile/1.0/board?maxResults=50
+  - name: projects
+    description: "List all projects"
+    path: /rest/api/3/project?maxResults=50

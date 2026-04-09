@@ -1,0 +1,43 @@
+name: vmware
+description: "VMware vSphere/ESXi diagnostics via govc: VMs, hosts, datastores, networks, snapshots, alarms"
+kind: command
+command:
+  binary: govc
+ops:
+  - name: hosts
+    description: "ESXi host status and resource usage"
+    cmd: "govc host.info -json=false '*'"
+    truncate_at: 4000
+  - name: vms
+    description: "List VMs with power state and resource usage"
+    cmd: "govc vm.info -json=false '*'"
+    truncate_at: 6000
+  - name: vm-detail
+    description: "Detailed VM info (CPU, memory, disk, network)"
+    cmd: "govc vm.info -json=false '{{vm}}'"
+    required_args: [vm]
+  - name: datastores
+    description: "Datastore capacity and usage"
+    cmd: "govc datastore.info -json=false '*'"
+    truncate_at: 4000
+  - name: networks
+    description: "Virtual networks and port groups"
+    cmd: "govc ls -t Network /..."
+  - name: snapshots
+    description: "VM snapshots (stale snapshots waste disk)"
+    cmd: "govc snapshot.tree -vm '{{vm}}'"
+    required_args: [vm]
+  - name: alarms
+    description: "Active vCenter alarms"
+    cmd: "govc ls -t AlarmState /..."
+    truncate_at: 4000
+  - name: events
+    description: "Recent vCenter events"
+    cmd: "govc events -n 30"
+    truncate_at: 4000
+  - name: tasks
+    description: "Recent vCenter tasks"
+    cmd: "govc tasks -n 20"
+  - name: cluster
+    description: "Cluster resource summary (DRS, HA status)"
+    cmd: "govc cluster.info -json=false '*'"

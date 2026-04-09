@@ -1,0 +1,54 @@
+# Meta-Neo: Neo watching itself.
+# Run with: neo serve --config neo-self.yaml
+#
+# This is Neo monitoring its own repo — hunting for bugs, filing issues,
+# creating PRs against itself. The SRE tool that maintains itself.
+
+agent:
+  name: meta-neo
+  listen: ":8085"
+  autonomy_level: 3   # propose — creates PRs but doesn't auto-merge
+  sweep_interval: 600  # 10 minutes
+
+llm:
+  ollama:
+    url: "http://localhost:11434"
+    model: "llama3.1:8b"
+    full_model: "qwen2.5:14b"
+  claude:
+    enabled: true
+    model: "sonnet"
+    review_model: "opus"
+
+tiers:
+  t2:
+    enabled: true
+    interval: 1800     # 30 min — no rush, it's watching itself
+  t3:
+    enabled: true
+    interval: 3600
+    auto_merge: false   # human reviews meta-Neo's PRs
+
+providers:
+  issues: github
+  state: sqlite
+
+github:
+  owner: "open-ai-org"
+  repo: "agent-neo"
+
+services:
+  - name: "agent-neo"
+    dir: "."
+    systemd_unit: ""
+
+bug_hunt:
+  enabled: true
+
+safety:
+  human_required:
+    services: ["agent-neo"]
+    actions: ["schema_change"]
+  autonomous:
+    services: []
+    actions: ["code_change", "test"]

@@ -1,0 +1,31 @@
+name: wiki-sync
+description: "Documentation sync: push local docs to GitLab wiki, GitHub wiki, or Confluence. Keeps wiki in sync with source files."
+kind: command
+command:
+  binary: git
+ops:
+  - name: gitlab-list
+    description: "List pages in GitLab project wiki"
+    cmd: "git -C {{wiki_dir}} ls-files"
+    required_args: [wiki_dir]
+    truncate_at: 4000
+  - name: gitlab-push
+    description: "Push a markdown file to GitLab wiki (clone wiki repo, copy file, commit, push)"
+    cmd: "git -C {{wiki_dir}} add -A && git -C {{wiki_dir}} commit -m 'sync: {{page}}' && git -C {{wiki_dir}} push"
+    required_args: [wiki_dir, page]
+  - name: github-list
+    description: "List pages in GitHub wiki"
+    cmd: "gh api repos/{{owner}}/{{repo}}/pages --jq '.[].title'"
+    required_args: [owner, repo]
+  - name: github-push
+    description: "Push a page to GitHub wiki via git"
+    cmd: "git -C {{wiki_dir}} add -A && git -C {{wiki_dir}} commit -m 'sync: {{page}}' && git -C {{wiki_dir}} push"
+    required_args: [wiki_dir, page]
+  - name: diff
+    description: "Show diff between local source and wiki version"
+    cmd: "diff {{source}} {{wiki_dir}}/{{page}}.md"
+    required_args: [source, wiki_dir, page]
+  - name: status
+    description: "Show which wiki pages are out of sync with source files"
+    cmd: "git -C {{wiki_dir}} status --porcelain"
+    required_args: [wiki_dir]

@@ -1,0 +1,11 @@
+name: after-hours-deploy
+description: "Deploy outside business hours without change ticket"
+trigger:
+  all_of:
+    - change_type: "deploy"
+    - time_outside: "09:00-17:00"
+window: "0"
+severity: medium
+output:
+  root_cause: "Deploy outside business hours with no change ticket"
+  suggested_action: "Verify this was intentional. Create a retroactive change ticket."

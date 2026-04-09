@@ -1,0 +1,11 @@
+name: deploy-then-errors
+description: "Error spike within 15 minutes of a deploy — likely bad deployment"
+trigger:
+  all_of:
+    - change_type: "deploy"
+    - signal: "error_log_spike"
+window: "15m"
+severity: high
+output:
+  root_cause: "Error spike correlated with recent deploy"
+  suggested_action: "Consider rolling back the deploy. Check the diff for obvious issues."

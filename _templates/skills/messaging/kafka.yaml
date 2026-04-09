@@ -1,0 +1,32 @@
+name: kafka
+description: "Kafka diagnostics: topics, consumer groups, lag, broker status, partitions"
+kind: command
+command:
+  binary: kafka-consumer-groups.sh
+ops:
+  - name: topics
+    description: "List all topics"
+    cmd: "kafka-topics.sh --bootstrap-server {{broker}} --list"
+    required_args: [broker]
+  - name: topic-describe
+    description: "Describe topic partitions and replicas"
+    cmd: "kafka-topics.sh --bootstrap-server {{broker}} --describe --topic {{topic}}"
+    required_args: [broker, topic]
+  - name: consumer-groups
+    description: "List consumer groups"
+    cmd: "kafka-consumer-groups.sh --bootstrap-server {{broker}} --list"
+    required_args: [broker]
+  - name: lag
+    description: "Consumer group lag per partition"
+    cmd: "kafka-consumer-groups.sh --bootstrap-server {{broker}} --describe --group {{group}}"
+    required_args: [broker, group]
+    truncate_at: 6000
+  - name: brokers
+    description: "List broker IDs"
+    cmd: "kafka-broker-api-versions.sh --bootstrap-server {{broker}}"
+    required_args: [broker]
+    truncate_at: 4000
+  - name: under-replicated
+    description: "Under-replicated partitions (data safety risk)"
+    cmd: "kafka-topics.sh --bootstrap-server {{broker}} --describe --under-replicated-partitions"
+    required_args: [broker]

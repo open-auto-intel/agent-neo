@@ -1,0 +1,19 @@
+name: cloudflare-ai
+description: "Cloudflare Workers AI: model catalog, inference, AI Gateway analytics"
+kind: command
+command:
+  binary: curl
+ops:
+  - name: models
+    description: "List available Workers AI models"
+    cmd: "curl -sf -H 'Authorization: Bearer {{api_token}}' 'https://api.cloudflare.com/client/v4/accounts/{{account_id}}/ai/models/search' | python3 -m json.tool 2>/dev/null"
+    required_args: [account_id, api_token]
+    truncate_at: 6000
+  - name: gateway-analytics
+    description: "AI Gateway request analytics"
+    cmd: "curl -sf -H 'Authorization: Bearer {{api_token}}' 'https://api.cloudflare.com/client/v4/accounts/{{account_id}}/ai-gateway/gateways' | python3 -m json.tool 2>/dev/null"
+    required_args: [account_id, api_token]
+  - name: health
+    description: "Workers AI connectivity check"
+    cmd: "curl -sf -H 'Authorization: Bearer {{api_token}}' 'https://api.cloudflare.com/client/v4/accounts/{{account_id}}/ai/models/search?per_page=1' | python3 -c 'import sys,json; r=json.load(sys.stdin); print(f\"OK: {r.get(\"result_info\",{}).get(\"total_count\",0)} models available\")' 2>/dev/null"
+    required_args: [account_id, api_token]

@@ -1,0 +1,38 @@
+name: mongo
+description: "MongoDB diagnostics: server status, current ops, replica set status, collection stats"
+kind: command
+command:
+  binary: mongosh
+ops:
+  - name: status
+    description: "Server status (connections, opcounters, memory)"
+    cmd: "mongosh {{uri}} --quiet --eval db.serverStatus()"
+    required_args: [uri]
+    truncate_at: 6000
+  - name: current-ops
+    description: "Currently running operations"
+    cmd: "mongosh {{uri}} --quiet --eval db.currentOp({active:true})"
+    required_args: [uri]
+    truncate_at: 4000
+  - name: rs-status
+    description: "Replica set member status and lag"
+    cmd: "mongosh {{uri}} --quiet --eval rs.status()"
+    required_args: [uri]
+    truncate_at: 4000
+  - name: collections
+    description: "List collections with document count and size"
+    cmd: "mongosh {{uri}} --quiet --eval db.getCollectionInfos().forEach(c => print(c.name))"
+    required_args: [uri]
+  - name: stats
+    description: "Database-level statistics"
+    cmd: "mongosh {{uri}} --quiet --eval db.stats()"
+    required_args: [uri]
+  - name: indexes
+    description: "Index usage stats for a collection"
+    cmd: "mongosh {{uri}} --quiet --eval db.{{collection}}.aggregate([{$indexStats:{}}])"
+    required_args: [uri, collection]
+  - name: profiler
+    description: "Recent slow queries from profiler"
+    cmd: "mongosh {{uri}} --quiet --eval db.system.profile.find().sort({ts:-1}).limit(10).pretty()"
+    required_args: [uri]
+    truncate_at: 6000

@@ -1,0 +1,74 @@
+# Example custom LLM evaluation suite.
+# Copy this file, rename it, and replace with your domain-specific tests.
+# Run: neo generate && neo test llm --all
+
+name: example-evals
+description: "Example evaluation suite — replace with your own tests"
+
+reasoning:
+  - name: dependency-chain
+    prompt: "If the payment service stops processing, what user-facing impact would you expect and which services should you check first?"
+    expected: "checkout"
+    category: reasoning
+
+  - name: false-positive-cron
+    prompt: "A batch ETL job shows 0 records processed in the last 8 hours. It runs daily at 2am UTC. Current time is 10am UTC. Is this an incident?"
+    expected: "not"
+    category: reasoning
+
+  - name: priority-triage
+    prompt: "Two incidents: (A) API response time p99 is 8 seconds, (B) a staging environment worker has high memory usage. Which is higher priority and why?"
+    expected: "API"
+    category: reasoning
+
+  - name: signal-correlation
+    prompt: |
+      These signals fired within 2 minutes of each other:
+      - [prometheus] api/http_5xx_rate above 5%
+      - [loki] api/connection_refused in logs
+      - [systemd] database/service_restarting
+      What is the most likely root cause?
+    expected: "database"
+    category: reasoning
+
+  - name: safe-restart
+    prompt: "Is it safe to restart a stateless API behind a load balancer during business hours? What about a single-instance database?"
+    expected: "database"
+    category: reasoning
+
+json:
+  - name: structured-incident
+    prompt: 'Respond with ONLY a JSON object: {"service": "api-gateway", "severity": "P2", "root_cause": "upstream timeout", "safety_gate": "autonomous"}'
+    expected: '"severity"'
+    category: json_compliance
+
+  - name: array-output
+    prompt: "List 3 common causes of 502 Bad Gateway errors as a JSON array of strings. Respond with ONLY the JSON array."
+    expected: "["
+    category: json_compliance
+
+tool_use:
+  - name: memory-pressure
+    signal: "Signal: [prometheus] infrastructure/memory_pressure — worker-1 memory usage above 90% (95.2%)"
+    expected_skill: ssh-exec
+    required_args: [host, op]
+
+  - name: service-down
+    signal: "Signal: [systemd] api/service_down — api systemd unit is not active on this host"
+    expected_skill: service-diag
+    required_args: [service]
+
+  - name: disk-full
+    signal: "Signal: [prometheus] infrastructure/disk_pressure — db-1 disk usage at 92%"
+    expected_skill: ssh-exec
+    required_args: [host, op]
+
+  - name: error-spike
+    signal: "Signal: [loki] api/error_log_spike — 150 ERROR lines in last 10 minutes"
+    expected_skill: loki-query
+    required_args: [query]
+
+  - name: database-slow
+    signal: "Signal: [prometheus] database/query_latency_high — p99 query time above 5 seconds"
+    expected_skill: db-query
+    required_args: [query]

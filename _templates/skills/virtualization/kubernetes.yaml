@@ -1,0 +1,50 @@
+name: kubernetes
+description: "Kubernetes cluster diagnostics: pods, deployments, services, events, logs, node status"
+kind: command
+command:
+  binary: kubectl
+ops:
+  - name: pods
+    description: "List pods (optionally filtered by namespace)"
+    cmd: "kubectl get pods -o wide --namespace {{namespace}}"
+    required_args: [namespace]
+  - name: pod-describe
+    description: "Describe a specific pod"
+    cmd: "kubectl describe pod {{pod}} --namespace {{namespace}}"
+    required_args: [pod, namespace]
+  - name: pod-logs
+    description: "Tail last 100 log lines from a pod"
+    cmd: "kubectl logs {{pod}} --namespace {{namespace}} --tail 100"
+    required_args: [pod, namespace]
+    truncate_at: 6000
+  - name: deployments
+    description: "List deployments and their replica status"
+    cmd: "kubectl get deployments -o wide --namespace {{namespace}}"
+    required_args: [namespace]
+  - name: services
+    description: "List services and endpoints"
+    cmd: "kubectl get services -o wide --namespace {{namespace}}"
+    required_args: [namespace]
+  - name: events
+    description: "Recent cluster events (warnings and errors)"
+    cmd: "kubectl get events --sort-by=.lastTimestamp --namespace {{namespace}}"
+    required_args: [namespace]
+    truncate_at: 6000
+  - name: nodes
+    description: "Node status and resource usage"
+    cmd: "kubectl top nodes"
+  - name: ingresses
+    description: "List ingress rules"
+    cmd: "kubectl get ingress --all-namespaces -o wide"
+  - name: hpa
+    description: "Horizontal pod autoscaler status"
+    cmd: "kubectl get hpa --namespace {{namespace}}"
+    required_args: [namespace]
+  - name: pvc
+    description: "Persistent volume claims"
+    cmd: "kubectl get pvc --namespace {{namespace}}"
+    required_args: [namespace]
+  - name: rollout-status
+    description: "Check rollout status of a deployment"
+    cmd: "kubectl rollout status deployment/{{deployment}} --namespace {{namespace}}"
+    required_args: [deployment, namespace]

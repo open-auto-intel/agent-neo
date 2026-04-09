@@ -1,0 +1,48 @@
+# Pre-wired config for docker compose stack.
+# All URLs point to container names — works out of the box.
+
+agent:
+  name: neo
+  listen: ":8084"
+  autonomy_level: 1
+  sweep_interval: 300
+
+llm:
+  ollama:
+    url: "http://ollama:11434"
+    model: "llama3.1:8b"
+    full_model: "qwen2.5:14b"
+  claude:
+    enabled: false
+
+tiers:
+  t2:
+    enabled: true
+    interval: 900
+  t3:
+    enabled: false
+
+providers:
+  state: sqlite
+  observe_metrics: prometheus
+  observe_logs: loki
+  alerts: grafana
+  similarity: qdrant
+
+prometheus:
+  url: "http://prometheus:9090"
+
+loki:
+  url: "http://loki:3100"
+
+grafana:
+  url: "http://grafana:3000"
+
+embeddings:
+  url: "http://neo:8090"
+
+qdrant:
+  url: "http://qdrant:6333"
+
+pushgateway:
+  url: "http://pushgateway:9091"

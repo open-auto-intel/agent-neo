@@ -1,0 +1,35 @@
+name: nginx
+description: "Nginx diagnostics: status, config test, access/error logs, upstream health"
+kind: command
+command:
+  binary: nginx
+ops:
+  - name: status
+    description: "Nginx stub status (active connections, requests)"
+    cmd: "curl -sf http://{{host}}/nginx_status"
+    required_args: [host]
+  - name: config-test
+    description: "Test nginx configuration for syntax errors"
+    cmd: "nginx -t"
+  - name: config-dump
+    description: "Dump effective nginx configuration"
+    cmd: "nginx -T"
+    truncate_at: 8000
+  - name: access-log
+    description: "Last 50 access log lines"
+    cmd: "tail -50 /var/log/nginx/access.log"
+  - name: error-log
+    description: "Last 50 error log lines"
+    cmd: "tail -50 /var/log/nginx/error.log"
+  - name: connections
+    description: "Current connection count by state"
+    cmd: "ss -s"
+  - name: top-ips
+    description: "Top 20 client IPs from access log"
+    cmd: "awk {print $1} /var/log/nginx/access.log | sort | uniq -c | sort -rn | head -20"
+  - name: top-urls
+    description: "Top 20 requested URLs from access log"
+    cmd: "awk {print $7} /var/log/nginx/access.log | sort | uniq -c | sort -rn | head -20"
+  - name: 5xx-errors
+    description: "Recent 5xx errors from access log"
+    cmd: "grep ' 5[0-9][0-9] ' /var/log/nginx/access.log | tail -20"

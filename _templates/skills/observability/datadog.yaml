@@ -1,0 +1,39 @@
+name: datadog
+description: "Datadog: query metrics, list monitors, check host status, search logs, APM traces"
+kind: http
+http:
+  base_url: "https://api.datadoghq.com"
+  auth_type: bearer
+  auth_env_var: "DD_API_KEY"
+  headers:
+    DD-APPLICATION-KEY: "${DD_APP_KEY}"
+  timeout_secs: 15
+ops:
+  - name: monitors
+    description: "List monitors with current status"
+    path: /api/v1/monitor?page_size=50
+  - name: monitor-alerts
+    description: "Monitors currently in alert state"
+    path: /api/v1/monitor?monitor_tags=&page_size=50&query=status:Alert
+  - name: hosts
+    description: "List infrastructure hosts"
+    path: /api/v1/hosts?count=50&sort_field=apps&sort_dir=desc
+  - name: metrics
+    description: "Query a metric timeseries"
+    path: /api/v1/query?query={{query}}&from={{from}}&to={{to}}
+    required_args: [query, from, to]
+  - name: logs
+    description: "Search logs"
+    path: /api/v2/logs/events/search
+    method: POST
+    required_args: [query]
+  - name: events
+    description: "Recent events (deploys, alerts, etc)"
+    path: /api/v1/events?start={{start}}&end={{end}}
+    required_args: [start, end]
+  - name: dashboards
+    description: "List dashboards"
+    path: /api/v1/dashboard/lists/manual
+  - name: synthetics
+    description: "List synthetic test results"
+    path: /api/v1/synthetics/tests

@@ -1,0 +1,30 @@
+name: mysql-diag
+description: "MySQL diagnostics: processlist, replication, InnoDB status, slow queries, table sizes"
+kind: sql
+sql:
+  driver: mysql
+ops:
+  - name: processlist
+    description: "Active queries and connections"
+    query: "SELECT id, user, host, db, command, time, state, LEFT(info, 200) AS query FROM information_schema.processlist WHERE command != 'Sleep' ORDER BY time DESC LIMIT 20"
+  - name: replication
+    description: "Replica status (lag, position, errors)"
+    query: "SHOW REPLICA STATUS"
+  - name: innodb
+    description: "InnoDB engine status (locks, transactions, buffer pool)"
+    query: "SHOW ENGINE INNODB STATUS"
+  - name: slow-queries
+    description: "Slow query log status"
+    query: "SHOW VARIABLES LIKE 'slow_query%'"
+  - name: table-sizes
+    description: "Largest tables by data + index size"
+    query: "SELECT table_schema, table_name, ROUND((data_length + index_length) / 1024 / 1024, 1) AS size_mb, table_rows FROM information_schema.tables WHERE table_schema NOT IN ('information_schema','mysql','performance_schema','sys') ORDER BY data_length + index_length DESC LIMIT 20"
+  - name: connections
+    description: "Connection count vs max_connections"
+    query: "SELECT @@max_connections AS max_connections, (SELECT COUNT(*) FROM information_schema.processlist) AS current_connections"
+  - name: locks
+    description: "Current lock waits"
+    query: "SELECT r.trx_id AS waiting_trx, r.trx_mysql_thread_id AS waiting_thread, b.trx_id AS blocking_trx, b.trx_mysql_thread_id AS blocking_thread, b.trx_query AS blocking_query FROM information_schema.innodb_lock_waits w JOIN information_schema.innodb_trx b ON b.trx_id = w.blocking_trx_id JOIN information_schema.innodb_trx r ON r.trx_id = w.requesting_trx_id"
+  - name: variables
+    description: "Key server variables (buffer pool, max connections, timeout)"
+    query: "SHOW VARIABLES WHERE Variable_name IN ('innodb_buffer_pool_size','max_connections','wait_timeout','interactive_timeout','innodb_log_file_size','innodb_flush_log_at_trx_commit')"

@@ -1,0 +1,50 @@
+name: apache
+description: "Apache httpd diagnostics: server status, config test, vhosts, access/error logs, mod_status, SSL certs"
+kind: command
+command:
+  binary: apachectl
+ops:
+  - name: status
+    description: "Server status from mod_status (requests, workers, scoreboard)"
+    cmd: "curl -sf http://{{host}}/server-status?auto"
+    required_args: [host]
+  - name: full-status
+    description: "Detailed server status (all active requests)"
+    cmd: "curl -sf http://{{host}}/server-status"
+    required_args: [host]
+    truncate_at: 8000
+  - name: config-test
+    description: "Test Apache configuration for syntax errors"
+    cmd: "apachectl configtest 2>&1"
+  - name: config-dump
+    description: "Dump effective Apache configuration (parsed vhosts)"
+    cmd: "apachectl -S 2>&1"
+    truncate_at: 6000
+  - name: modules
+    description: "Loaded Apache modules"
+    cmd: "apachectl -M 2>&1"
+    truncate_at: 4000
+  - name: vhosts
+    description: "Virtual host configuration"
+    cmd: "apachectl -t -D DUMP_VHOSTS 2>&1"
+    truncate_at: 4000
+  - name: access-log
+    description: "Last 50 access log lines"
+    cmd: "tail -50 /var/log/apache2/access.log 2>/dev/null || tail -50 /var/log/httpd/access_log"
+    truncate_at: 4000
+  - name: error-log
+    description: "Last 50 error log lines"
+    cmd: "tail -50 /var/log/apache2/error.log 2>/dev/null || tail -50 /var/log/httpd/error_log"
+    truncate_at: 4000
+  - name: top-ips
+    description: "Top 20 client IPs from access log"
+    cmd: "awk '{print $1}' /var/log/apache2/access.log 2>/dev/null || awk '{print $1}' /var/log/httpd/access_log | sort | uniq -c | sort -rn | head -20"
+  - name: 5xx
+    description: "Recent 5xx errors from access log"
+    cmd: "grep ' 5[0-9][0-9] ' /var/log/apache2/access.log 2>/dev/null || grep ' 5[0-9][0-9] ' /var/log/httpd/access_log | tail -20"
+  - name: ssl-certs
+    description: "SSL certificate expiry for configured vhosts"
+    cmd: "grep -r 'SSLCertificateFile' /etc/apache2/ /etc/httpd/ 2>/dev/null | awk '{print $2}' | sort -u | while read cert; do echo \"=== $cert ===\"; openssl x509 -in $cert -noout -subject -dates 2>/dev/null; done"
+  - name: mpm
+    description: "MPM configuration (prefork/worker/event) and process limits"
+    cmd: "apachectl -V 2>&1 | grep -E 'MPM|Server version|Architecture'"

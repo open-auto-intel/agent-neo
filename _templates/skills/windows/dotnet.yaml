@@ -1,0 +1,42 @@
+name: dotnet
+description: ".NET diagnostics: counters, dump analysis, GC stats, thread pool, HTTP metrics"
+kind: command
+command:
+  binary: dotnet
+ops:
+  - name: counters
+    description: "Live performance counters for a running .NET process"
+    cmd: "dotnet counters monitor --process-id {{pid}} --counters System.Runtime --duration 5"
+    required_args: [pid]
+    truncate_at: 4000
+  - name: gc
+    description: "GC heap stats for a running .NET process"
+    cmd: "dotnet counters collect --process-id {{pid}} --counters System.Runtime[gc-heap-size,gen-0-gc-count,gen-1-gc-count,gen-2-gc-count] --duration 3 --format csv"
+    required_args: [pid]
+  - name: threads
+    description: "Thread pool stats"
+    cmd: "dotnet counters collect --process-id {{pid}} --counters System.Runtime[threadpool-thread-count,threadpool-queue-length,threadpool-completed-items-count] --duration 3 --format csv"
+    required_args: [pid]
+  - name: http
+    description: "HTTP client/server metrics"
+    cmd: "dotnet counters collect --process-id {{pid}} --counters System.Net.Http --duration 3 --format csv"
+    required_args: [pid]
+  - name: trace
+    description: "Collect a 10-second diagnostic trace"
+    cmd: "dotnet trace collect --process-id {{pid}} --duration 00:00:10 --output /tmp/neo-trace.nettrace"
+    required_args: [pid]
+  - name: dump
+    description: "Create a mini memory dump"
+    cmd: "dotnet dump collect --process-id {{pid}} --output /tmp/neo-dump.dmp --type Mini"
+    required_args: [pid]
+  - name: processes
+    description: "List running .NET processes"
+    cmd: "dotnet counters ps"
+  - name: build
+    description: "Build and check for compilation errors"
+    cmd: "dotnet build --no-restore --verbosity minimal"
+    truncate_at: 4000
+  - name: test
+    description: "Run tests"
+    cmd: "dotnet test --no-build --verbosity minimal"
+    truncate_at: 6000

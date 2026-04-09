@@ -1,0 +1,34 @@
+name: traefik
+description: "Traefik reverse proxy diagnostics: routers, services, middlewares, entrypoints, health, metrics"
+kind: http
+http:
+  base_url: "${TRAEFIK_API_URL:-http://localhost:8080}"
+  timeout_secs: 10
+ops:
+  - name: overview
+    description: "Dashboard overview (routers, services, middlewares counts)"
+    path: /api/overview
+  - name: routers
+    description: "HTTP routers with rules and status"
+    path: /api/http/routers
+    truncate_at: 6000
+  - name: services
+    description: "HTTP services with load balancer status"
+    path: /api/http/services
+    truncate_at: 6000
+  - name: middlewares
+    description: "Active middlewares"
+    path: /api/http/middlewares
+    truncate_at: 4000
+  - name: entrypoints
+    description: "Entrypoints (ports Traefik listens on)"
+    path: /api/entrypoints
+  - name: tcp-routers
+    description: "TCP routers"
+    path: /api/tcp/routers
+  - name: health
+    description: "Traefik health check"
+    path: /ping
+  - name: version
+    description: "Traefik version info"
+    path: /api/version

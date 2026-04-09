@@ -1,0 +1,42 @@
+name: docker
+description: "Docker diagnostics: containers, images, volumes, networks, logs, stats"
+kind: command
+command:
+  binary: docker
+ops:
+  - name: ps
+    description: "List running containers with ports and status"
+    cmd: "docker ps --format table {{.Names}}\t{{.Status}}\t{{.Ports}}"
+  - name: ps-all
+    description: "List all containers including stopped"
+    cmd: "docker ps -a --format table {{.Names}}\t{{.Status}}\t{{.Image}}"
+  - name: logs
+    description: "Last 100 log lines from a container"
+    cmd: "docker logs {{container}} --tail 100"
+    required_args: [container]
+    truncate_at: 6000
+  - name: inspect
+    description: "Full container inspection (config, network, mounts)"
+    cmd: "docker inspect {{container}}"
+    required_args: [container]
+    truncate_at: 6000
+  - name: stats
+    description: "Live resource usage (CPU, memory, network)"
+    cmd: "docker stats --no-stream --format table {{.Name}}\t{{.CPUPerc}}\t{{.MemUsage}}\t{{.NetIO}}"
+  - name: images
+    description: "List images with size"
+    cmd: "docker images --format table {{.Repository}}\t{{.Tag}}\t{{.Size}}\t{{.CreatedSince}}"
+  - name: volumes
+    description: "List volumes"
+    cmd: "docker volume ls"
+  - name: networks
+    description: "List networks"
+    cmd: "docker network ls"
+  - name: compose-ps
+    description: "Docker Compose service status"
+    cmd: "docker compose ps"
+  - name: compose-logs
+    description: "Docker Compose logs for a service"
+    cmd: "docker compose logs {{service}} --tail 100"
+    required_args: [service]
+    truncate_at: 6000

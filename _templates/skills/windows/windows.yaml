@@ -1,0 +1,59 @@
+name: windows
+description: "Windows Server diagnostics: services, event log, IIS, performance counters, disk, network, AD"
+kind: command
+command:
+  binary: powershell
+ops:
+  - name: services
+    description: "List running Windows services"
+    cmd: "powershell -Command Get-Service | Where-Object {$_.Status -eq 'Running'} | Format-Table Name,DisplayName,Status -AutoSize"
+    truncate_at: 6000
+  - name: service-status
+    description: "Check a specific service"
+    cmd: "powershell -Command Get-Service -Name {{service}} | Format-List *"
+    required_args: [service]
+  - name: eventlog
+    description: "Recent error events from Application log (last 50)"
+    cmd: "powershell -Command Get-EventLog -LogName Application -EntryType Error -Newest 50 | Format-Table TimeGenerated,Source,Message -AutoSize"
+    truncate_at: 6000
+  - name: eventlog-system
+    description: "Recent system error events (BSOD, driver, hardware)"
+    cmd: "powershell -Command Get-EventLog -LogName System -EntryType Error -Newest 50 | Format-Table TimeGenerated,Source,Message -AutoSize"
+    truncate_at: 6000
+  - name: iis-sites
+    description: "List IIS websites and their status"
+    cmd: "powershell -Command Import-Module WebAdministration; Get-Website | Format-Table Name,State,PhysicalPath,Bindings -AutoSize"
+  - name: iis-app-pools
+    description: "IIS application pool status"
+    cmd: "powershell -Command Import-Module WebAdministration; Get-ChildItem IIS:\\AppPools | Format-Table Name,State,ManagedRuntimeVersion -AutoSize"
+  - name: disk
+    description: "Disk usage per volume"
+    cmd: "powershell -Command Get-PSDrive -PSProvider FileSystem | Format-Table Name,Used,Free,@{N='%Used';E={[math]::Round($_.Used/($_.Used+$_.Free)*100,1)}} -AutoSize"
+  - name: memory
+    description: "Memory usage summary"
+    cmd: "powershell -Command Get-Process | Sort-Object WorkingSet64 -Descending | Select-Object -First 20 Name,@{N='MB';E={[math]::Round($_.WorkingSet64/1MB,0)}},CPU | Format-Table -AutoSize"
+  - name: network
+    description: "Active TCP connections"
+    cmd: "powershell -Command Get-NetTCPConnection -State Established | Group-Object RemoteAddress | Sort-Object Count -Descending | Select-Object -First 20 Count,Name | Format-Table -AutoSize"
+  - name: firewall
+    description: "Windows Firewall rules (enabled)"
+    cmd: "powershell -Command Get-NetFirewallRule -Enabled True | Select-Object -First 30 Name,Direction,Action,Profile | Format-Table -AutoSize"
+    truncate_at: 4000
+  - name: hotfixes
+    description: "Installed Windows updates"
+    cmd: "powershell -Command Get-HotFix | Sort-Object InstalledOn -Descending | Select-Object -First 20 HotFixID,Description,InstalledOn | Format-Table -AutoSize"
+  - name: scheduled-tasks
+    description: "Scheduled tasks and last run result"
+    cmd: "powershell -Command Get-ScheduledTask | Where-Object {$_.State -ne 'Disabled'} | Get-ScheduledTaskInfo | Select-Object -First 20 TaskName,LastRunTime,LastTaskResult | Format-Table -AutoSize"
+    truncate_at: 4000
+  - name: ad-users
+    description: "Active Directory: recently locked out users"
+    cmd: "powershell -Command Search-ADAccount -LockedOut | Select-Object Name,SamAccountName,LockedOut,LastLogonDate | Format-Table -AutoSize"
+  - name: ad-dc
+    description: "Domain controller health"
+    cmd: "powershell -Command dcdiag /s:{{dc}} /test:dns /test:replications"
+    required_args: [dc]
+    truncate_at: 6000
+  - name: perfmon
+    description: "Performance counters snapshot (CPU, disk queue, memory)"
+    cmd: "powershell -Command Get-Counter '\\Processor(_Total)\\% Processor Time','\\Memory\\Available MBytes','\\PhysicalDisk(_Total)\\Current Disk Queue Length','\\System\\Processor Queue Length' | Format-List"

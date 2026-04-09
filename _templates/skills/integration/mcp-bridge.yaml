@@ -1,0 +1,25 @@
+name: mcp-bridge
+description: "MCP (Model Context Protocol) bridge: expose Neo skills as MCP tools for external AI clients"
+kind: http
+http:
+  base_url: "${MCP_BRIDGE_URL:-http://localhost:8085}"
+  timeout_secs: 30
+ops:
+  - name: list-tools
+    description: "List all Neo skills available as MCP tools"
+    path: /mcp/tools
+  - name: call-tool
+    description: "Invoke a Neo skill via MCP protocol"
+    path: /mcp/tools/{{tool_name}}
+    method: POST
+    required_args: [tool_name]
+  - name: list-resources
+    description: "List available MCP resources (config, state, patterns)"
+    path: /mcp/resources
+  - name: read-resource
+    description: "Read an MCP resource by URI"
+    path: /mcp/resources/{{uri}}
+    required_args: [uri]
+  - name: status
+    description: "MCP bridge health and connected clients"
+    path: /mcp/status

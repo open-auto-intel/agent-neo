@@ -1,0 +1,88 @@
+name: hardware
+description: "Bare metal hardware diagnostics: RAID, disks, SMART, IPMI/BMC, sensors, PCIe, memory ECC, firmware, GPU"
+kind: command
+command:
+  binary: bash
+ops:
+  - name: overview
+    description: "System overview: vendor, model, serial, BIOS version"
+    cmd: "dmidecode -t system 2>/dev/null | grep -E 'Manufacturer|Product|Serial|Version'"
+  - name: cpu
+    description: "CPU model, cores, threads, frequency, microcode"
+    cmd: "lscpu | grep -E 'Model name|Socket|Core|Thread|MHz|Stepping|Microcode'"
+  - name: memory
+    description: "Installed DIMMs with size, speed, type, slot"
+    cmd: "dmidecode -t memory 2>/dev/null | grep -E 'Size|Speed|Type|Locator|Manufacturer' | grep -v 'No Module'"
+    truncate_at: 4000
+  - name: memory-ecc
+    description: "ECC memory error counters (correctable and uncorrectable)"
+    cmd: "edac-util -s 2>/dev/null || cat /sys/devices/system/edac/mc/mc*/ce_count /sys/devices/system/edac/mc/mc*/ue_count 2>/dev/null || echo 'EDAC not available'"
+  - name: disks
+    description: "Physical disks: model, size, firmware, transport"
+    cmd: "lsblk -d -o NAME,MODEL,SIZE,ROTA,TRAN,SERIAL,FIRMWARE 2>/dev/null || lsblk -d"
+  - name: smart
+    description: "SMART health and error counters for a disk"
+    cmd: "smartctl -a /dev/{{disk}} 2>/dev/null | grep -E 'Model|Serial|Firmware|SMART overall|Reallocated|Current_Pending|Offline_Uncorrectable|Temperature|Power_On|Wear_Leveling'"
+    required_args: [disk]
+  - name: smart-all
+    description: "SMART summary for all disks"
+    cmd: "for d in $(lsblk -d -n -o NAME | grep -E 'sd|nvme'); do echo \"=== /dev/$d ===\"; smartctl -H /dev/$d 2>/dev/null | grep -E 'overall|result'; done"
+  - name: raid-md
+    description: "Linux software RAID (mdadm) status"
+    cmd: "cat /proc/mdstat 2>/dev/null && mdadm --detail /dev/md* 2>/dev/null | grep -E 'State|Active|Working|Failed|Spare|Array Size'"
+    truncate_at: 4000
+  - name: raid-hw
+    description: "Hardware RAID controller status (MegaCLI/StorCLI/ssacli)"
+    cmd: "storcli /c0 show all 2>/dev/null || megacli -LDInfo -Lall -aAll 2>/dev/null || ssacli ctrl all show config 2>/dev/null || echo 'No HW RAID controller found'"
+    truncate_at: 6000
+  - name: raid-battery
+    description: "RAID controller battery/capacitor status (BBU)"
+    cmd: "storcli /c0/bbu show all 2>/dev/null || megacli -AdpBbuCmd -GetBbuStatus -aAll 2>/dev/null || echo 'No BBU data'"
+  - name: pcie
+    description: "PCIe devices: NICs, GPUs, RAID controllers, NVMe, HBAs"
+    cmd: "lspci -vmm 2>/dev/null | grep -E 'Slot|Class|Vendor|Device|Rev' | head -80"
+    truncate_at: 4000
+  - name: nic
+    description: "Network interface details: driver, speed, duplex, firmware"
+    cmd: "for iface in $(ip -o link show | awk -F': ' '{print $2}' | grep -v lo); do echo \"=== $iface ===\"; ethtool $iface 2>/dev/null | grep -E 'Speed|Duplex|Link detected|driver|firmware'; done"
+    truncate_at: 4000
+  - name: nic-errors
+    description: "Network interface error and drop counters"
+    cmd: "ip -s link show | grep -A2 -E 'errors|drops'"
+  - name: ipmi
+    description: "IPMI/BMC sensor readings (temperature, voltage, fan)"
+    cmd: "ipmitool sensor list 2>/dev/null | head -40"
+    truncate_at: 4000
+  - name: ipmi-events
+    description: "IPMI System Event Log (hardware errors, power events)"
+    cmd: "ipmitool sel list 2>/dev/null | tail -30"
+    truncate_at: 4000
+  - name: ipmi-power
+    description: "Current power consumption (watts)"
+    cmd: "ipmitool dcmi power reading 2>/dev/null || ipmitool sdr type 'Power Supply' 2>/dev/null"
+  - name: sensors
+    description: "lm-sensors temperature and fan readings"
+    cmd: "sensors 2>/dev/null || echo 'lm-sensors not installed'"
+    truncate_at: 4000
+  - name: gpu
+    description: "NVIDIA GPU status: utilization, memory, temperature, power"
+    cmd: "nvidia-smi --query-gpu=name,utilization.gpu,memory.used,memory.total,temperature.gpu,power.draw,power.limit --format=csv,noheader 2>/dev/null || echo 'No NVIDIA GPU or nvidia-smi not found'"
+  - name: gpu-processes
+    description: "Processes using GPU memory"
+    cmd: "nvidia-smi --query-compute-apps=pid,name,used_memory --format=csv,noheader 2>/dev/null || echo 'No GPU processes'"
+  - name: usb
+    description: "USB devices (UPS, iLO, serial adapters)"
+    cmd: "lsusb 2>/dev/null | head -20"
+  - name: firmware
+    description: "System firmware versions (BIOS, BMC, NIC)"
+    cmd: "dmidecode -t bios 2>/dev/null | grep -E 'Vendor|Version|Date'; ipmitool mc info 2>/dev/null | grep -E 'Firmware|Manufacturer'"
+  - name: numa
+    description: "NUMA topology (memory locality for multi-socket systems)"
+    cmd: "numactl --hardware 2>/dev/null || lscpu | grep NUMA"
+  - name: lvm
+    description: "LVM physical volumes, volume groups, and logical volumes"
+    cmd: "pvs 2>/dev/null && echo '---' && vgs 2>/dev/null && echo '---' && lvs 2>/dev/null"
+  - name: zfs
+    description: "ZFS pool status and health"
+    cmd: "zpool list 2>/dev/null && echo '---' && zpool status 2>/dev/null"
+    truncate_at: 4000

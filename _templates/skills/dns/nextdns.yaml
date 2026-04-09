@@ -1,0 +1,47 @@
+name: nextdns
+description: "NextDNS diagnostics: analytics, query logs, blocklists, settings, device status"
+kind: http
+http:
+  base_url: "https://api.nextdns.io"
+  auth_type: bearer
+  auth_env_var: "NEXTDNS_API_KEY"
+  timeout_secs: 10
+ops:
+  - name: profiles
+    description: "List all DNS profiles"
+    path: /profiles
+  - name: analytics
+    description: "Query analytics (total queries, blocked, device breakdown)"
+    path: /profiles/{{profile}}/analytics/status
+    required_args: [profile]
+  - name: top-domains
+    description: "Top resolved domains"
+    path: /profiles/{{profile}}/analytics/domains?limit=30
+    required_args: [profile]
+    truncate_at: 4000
+  - name: top-blocked
+    description: "Top blocked domains"
+    path: /profiles/{{profile}}/analytics/domains?status=blocked&limit=30
+    required_args: [profile]
+    truncate_at: 4000
+  - name: devices
+    description: "Connected devices and their query counts"
+    path: /profiles/{{profile}}/analytics/devices
+    required_args: [profile]
+  - name: query-log
+    description: "Recent DNS queries"
+    path: /profiles/{{profile}}/logs?limit=50
+    required_args: [profile]
+    truncate_at: 6000
+  - name: blocklists
+    description: "Active blocklists and their sizes"
+    path: /profiles/{{profile}}/security
+    required_args: [profile]
+  - name: settings
+    description: "Profile settings (DNSSEC, caching, rewrites)"
+    path: /profiles/{{profile}}/settings
+    required_args: [profile]
+  - name: rewrites
+    description: "DNS rewrite rules (local DNS overrides)"
+    path: /profiles/{{profile}}/rewrites
+    required_args: [profile]

@@ -1,0 +1,34 @@
+name: openai-api
+description: "OpenAI API diagnostics: model list, usage, rate limits, fine-tune jobs, assistants, billing"
+kind: http
+http:
+  base_url: "https://api.openai.com/v1"
+  auth_type: bearer
+  auth_env_var: "OPENAI_API_KEY"
+  timeout_secs: 15
+ops:
+  - name: models
+    description: "List available models"
+    path: /models
+    truncate_at: 6000
+  - name: model-detail
+    description: "Details for a specific model"
+    path: /models/{{model}}
+    required_args: [model]
+  - name: fine-tunes
+    description: "List fine-tuning jobs"
+    path: /fine_tuning/jobs?limit=10
+  - name: fine-tune-detail
+    description: "Fine-tuning job status and metrics"
+    path: /fine_tuning/jobs/{{job_id}}
+    required_args: [job_id]
+  - name: files
+    description: "List uploaded files (training data, etc.)"
+    path: /files
+  - name: assistants
+    description: "List assistants"
+    path: /assistants?limit=20
+  - name: usage
+    description: "API usage and billing (requires admin key)"
+    path: /organization/usage?date={{date}}
+    required_args: [date]

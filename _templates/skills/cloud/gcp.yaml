@@ -1,0 +1,51 @@
+name: gcp
+description: "GCP diagnostics: Compute Engine, Cloud Run, Cloud SQL, GKE, Cloud Functions, Logging"
+kind: command
+command:
+  binary: gcloud
+ops:
+  - name: instances
+    description: "List Compute Engine instances with IP and status"
+    cmd: "gcloud compute instances list --format=table(name,zone,networkInterfaces[0].networkIP,status)"
+  - name: cloud-run
+    description: "List Cloud Run services"
+    cmd: "gcloud run services list --format=table(name,region,url,status.conditions[0].status)"
+  - name: cloud-sql
+    description: "List Cloud SQL instances"
+    cmd: "gcloud sql instances list --format=table(name,connectionName,ipAddresses[0].ipAddress,state)"
+  - name: gke-clusters
+    description: "List GKE clusters"
+    cmd: "gcloud container clusters list --format=table(name,zone,currentNodeCount,status)"
+  - name: functions
+    description: "List Cloud Functions"
+    cmd: "gcloud functions list --format=table(name,status,runtime,httpsTrigger.url)"
+  - name: logs
+    description: "Read recent log entries for a service"
+    cmd: "gcloud logging read resource.type=cloud_run_revision AND resource.labels.service_name={{service}} --limit 50 --format=json"
+    required_args: [service]
+    truncate_at: 6000
+  - name: alerts
+    description: "List active alerting policies"
+    cmd: "gcloud alpha monitoring policies list --format=table(displayName,enabled,conditions[0].displayName)"
+  - name: memorystore
+    description: "List Memorystore (Redis) instances"
+    cmd: "gcloud redis instances list --format=table(name,host,port,tier,memorySizeGb)"
+  - name: pubsub-topics
+    description: "List Pub/Sub topics"
+    cmd: "gcloud pubsub topics list --format=table(name)"
+  - name: iam
+    description: "List service accounts"
+    cmd: "gcloud iam service-accounts list --format=table(email,displayName,disabled)"
+  - name: vpc
+    description: "List VPC networks and subnets"
+    cmd: "gcloud compute networks list --format=table(name,mode,subnetworks.list()) && gcloud compute networks subnets list --format=table(name,region,ipCidrRange,network)"
+  - name: firewall-rules
+    description: "Firewall rules with priority and targets"
+    cmd: "gcloud compute firewall-rules list --format=table(name,network,direction,priority,allowed[].map().firewall_rule().list(),sourceRanges.list())"
+    truncate_at: 4000
+  - name: cloud-nat
+    description: "Cloud NAT gateways"
+    cmd: "gcloud compute routers list --format=table(name,region,network,nats[].name)"
+  - name: cloud-armor
+    description: "Cloud Armor security policies"
+    cmd: "gcloud compute security-policies list --format=table(name,type)"

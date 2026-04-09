@@ -1,0 +1,54 @@
+name: snmp
+description: "SNMP diagnostics: interface counters, ARP, uptime, sysinfo — works with any SNMP-enabled device"
+kind: command
+command:
+  binary: snmpwalk
+ops:
+  - name: sysinfo
+    description: "System description, uptime, contact, location"
+    cmd: "snmpget -v2c -c {{community}} {{host}} sysDescr.0 sysUpTime.0 sysContact.0 sysLocation.0"
+    required_args: [host, community]
+  - name: interfaces
+    description: "Interface table (index, description, type, speed, admin/oper status)"
+    cmd: "snmpwalk -v2c -c {{community}} {{host}} ifTable"
+    required_args: [host, community]
+    truncate_at: 8000
+  - name: if-counters
+    description: "Interface traffic counters (octets in/out, errors, discards)"
+    cmd: "snmpwalk -v2c -c {{community}} {{host}} ifXTable"
+    required_args: [host, community]
+    truncate_at: 6000
+  - name: arp
+    description: "ARP table via SNMP"
+    cmd: "snmpwalk -v2c -c {{community}} {{host}} ipNetToMediaTable"
+    required_args: [host, community]
+    truncate_at: 4000
+  - name: routes
+    description: "Routing table via SNMP"
+    cmd: "snmpwalk -v2c -c {{community}} {{host}} ipRouteTable"
+    required_args: [host, community]
+    truncate_at: 4000
+  - name: disk
+    description: "Disk/storage utilization via HOST-RESOURCES-MIB"
+    cmd: "snmpwalk -v2c -c {{community}} {{host}} hrStorageTable"
+    required_args: [host, community]
+    truncate_at: 4000
+  - name: cpu
+    description: "CPU load via HOST-RESOURCES-MIB"
+    cmd: "snmpwalk -v2c -c {{community}} {{host}} hrProcessorLoad"
+    required_args: [host, community]
+  - name: memory
+    description: "Memory usage via HOST-RESOURCES-MIB"
+    cmd: "snmpwalk -v2c -c {{community}} {{host}} hrStorageTable"
+    required_args: [host, community]
+    truncate_at: 4000
+  - name: processes
+    description: "Running process table"
+    cmd: "snmpwalk -v2c -c {{community}} {{host}} hrSWRunTable"
+    required_args: [host, community]
+    truncate_at: 6000
+  - name: walk
+    description: "Walk an arbitrary OID subtree"
+    cmd: "snmpwalk -v2c -c {{community}} {{host}} {{oid}}"
+    required_args: [host, community, oid]
+    truncate_at: 6000

@@ -1,0 +1,25 @@
+name: duckdns
+description: "DuckDNS dynamic DNS: check records, update IP, verify propagation"
+kind: command
+command:
+  binary: curl
+ops:
+  - name: check
+    description: "Resolve current IP for a DuckDNS domain"
+    cmd: "dig +short {{domain}}.duckdns.org A && dig +short {{domain}}.duckdns.org AAAA"
+    required_args: [domain]
+  - name: update
+    description: "Update DuckDNS domain to current public IP"
+    cmd: "curl -sf 'https://www.duckdns.org/update?domains={{domain}}&token={{token}}&verbose=true'"
+    required_args: [domain, token]
+  - name: update-ip
+    description: "Update DuckDNS domain to a specific IP"
+    cmd: "curl -sf 'https://www.duckdns.org/update?domains={{domain}}&token={{token}}&ip={{ip}}&verbose=true'"
+    required_args: [domain, token, ip]
+  - name: my-ip
+    description: "Check current public IP (what DuckDNS would update to)"
+    cmd: "curl -sf https://api.ipify.org && echo '' && curl -sf https://api64.ipify.org"
+  - name: propagation
+    description: "Check DNS propagation across multiple resolvers"
+    cmd: "for ns in 8.8.8.8 1.1.1.1 9.9.9.9 208.67.222.222; do echo \"$ns: $(dig +short @$ns {{domain}}.duckdns.org A)\"; done"
+    required_args: [domain]

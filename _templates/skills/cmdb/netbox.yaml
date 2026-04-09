@@ -1,0 +1,51 @@
+name: netbox
+description: "NetBox IPAM/DCIM: devices, interfaces, IPs, racks, circuits, VLANs, cables, tenants"
+kind: http
+http:
+  base_url: "${NETBOX_URL}"
+  auth_type: bearer
+  auth_env_var: "NETBOX_TOKEN"
+  timeout_secs: 15
+ops:
+  - name: devices
+    description: "List devices with role, site, rack, status"
+    path: /api/dcim/devices/?limit=50&format=json
+    truncate_at: 6000
+  - name: device-detail
+    description: "Full device record"
+    path: /api/dcim/devices/?name={{name}}&format=json
+    required_args: [name]
+  - name: interfaces
+    description: "Interfaces for a device"
+    path: /api/dcim/interfaces/?device={{device}}&format=json
+    required_args: [device]
+    truncate_at: 4000
+  - name: ip-addresses
+    description: "IP address assignments"
+    path: /api/ipam/ip-addresses/?limit=50&format=json
+    truncate_at: 6000
+  - name: prefixes
+    description: "IP prefixes (subnets)"
+    path: /api/ipam/prefixes/?limit=50&format=json
+  - name: vlans
+    description: "VLANs"
+    path: /api/ipam/vlans/?limit=50&format=json
+  - name: racks
+    description: "Racks with utilization"
+    path: /api/dcim/racks/?limit=50&format=json
+  - name: circuits
+    description: "Circuits (ISP links, WAN)"
+    path: /api/circuits/circuits/?limit=50&format=json
+  - name: cables
+    description: "Cable connections"
+    path: /api/dcim/cables/?limit=50&format=json
+    truncate_at: 6000
+  - name: sites
+    description: "Sites (data centers, offices)"
+    path: /api/dcim/sites/?format=json
+  - name: tenants
+    description: "Tenants (teams, customers)"
+    path: /api/tenancy/tenants/?format=json
+  - name: services
+    description: "Services running on devices"
+    path: /api/ipam/services/?limit=50&format=json

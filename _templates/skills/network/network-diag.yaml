@@ -1,0 +1,65 @@
+name: network-diag
+description: "Deep network diagnostics: tcpdump, ss, conntrack, iptables, MTU, interface errors, latency profiling"
+kind: command
+command:
+  binary: ss
+ops:
+  - name: connections
+    description: "Active TCP connections by state (SYN-SENT, ESTABLISHED, TIME-WAIT, CLOSE-WAIT)"
+    cmd: "ss -tan state all | awk '{print $1}' | sort | uniq -c | sort -rn"
+  - name: listeners
+    description: "All listening TCP/UDP ports with process"
+    cmd: "ss -tulnp"
+  - name: close-wait
+    description: "Connections in CLOSE-WAIT (indicates application not closing sockets)"
+    cmd: "ss -tan state close-wait"
+    truncate_at: 4000
+  - name: time-wait
+    description: "Count of TIME-WAIT sockets (high count = connection churn)"
+    cmd: "ss -tan state time-wait | wc -l"
+  - name: socket-stats
+    description: "Socket memory and buffer usage summary"
+    cmd: "ss -s"
+  - name: interface-errors
+    description: "Network interface error counters (drops, overruns, frame errors)"
+    cmd: "ip -s link show"
+    truncate_at: 4000
+  - name: conntrack
+    description: "Connection tracking table size and usage"
+    cmd: "conntrack -C 2>/dev/null || cat /proc/sys/net/netfilter/nf_conntrack_count 2>/dev/null && cat /proc/sys/net/netfilter/nf_conntrack_max 2>/dev/null"
+  - name: iptables
+    description: "Iptables rules with packet/byte counters"
+    cmd: "iptables -L -n -v --line-numbers 2>/dev/null | head -60"
+    truncate_at: 4000
+  - name: mtu
+    description: "MTU settings per interface"
+    cmd: "ip link show | grep mtu"
+  - name: routes
+    description: "Routing table"
+    cmd: "ip route show"
+  - name: arp
+    description: "ARP table (neighbor cache)"
+    cmd: "ip neigh show"
+    truncate_at: 4000
+  - name: dns-resolve
+    description: "Test DNS resolution timing"
+    cmd: "dig +stats {{host}}"
+    required_args: [host]
+  - name: tcp-trace
+    description: "TCP connection trace to host:port (like tcptraceroute)"
+    cmd: "traceroute -T -p {{port}} {{host}}"
+    required_args: [host, port]
+  - name: bandwidth
+    description: "Interface bandwidth usage (1 second sample)"
+    cmd: "sar -n DEV 1 1 2>/dev/null || cat /proc/net/dev"
+  - name: tcpdump-sample
+    description: "Capture 100 packets on an interface (requires root)"
+    cmd: "timeout 10 tcpdump -i {{interface}} -c 100 -nn {{filter}}"
+    required_args: [interface, filter]
+    truncate_at: 8000
+  - name: ephemeral-ports
+    description: "Ephemeral port range and current usage"
+    cmd: "cat /proc/sys/net/ipv4/ip_local_port_range && ss -tan | awk '{print $4}' | grep -oP ':\\K[0-9]+' | sort -n | tail -5"
+  - name: retransmits
+    description: "TCP retransmit stats (indicates packet loss or congestion)"
+    cmd: "cat /proc/net/snmp | grep Tcp | head -2"

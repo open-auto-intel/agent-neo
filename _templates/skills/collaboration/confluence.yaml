@@ -1,0 +1,37 @@
+name: confluence
+description: "Confluence: search pages, read content, list spaces, recent changes, page tree"
+kind: http
+http:
+  base_url: "${CONFLUENCE_URL}"
+  auth_type: basic
+  auth_env_var: "CONFLUENCE_TOKEN"
+  timeout_secs: 15
+ops:
+  - name: search
+    description: "Search pages by CQL query"
+    path: /rest/api/content/search?cql={{cql}}&limit=20&expand=version,space
+    required_args: [cql]
+    truncate_at: 6000
+  - name: page
+    description: "Get page content by ID"
+    path: /rest/api/content/{{page_id}}?expand=body.storage,version,space
+    required_args: [page_id]
+    truncate_at: 8000
+  - name: page-by-title
+    description: "Find page by title in a space"
+    path: /rest/api/content?title={{title}}&spaceKey={{space}}&expand=version
+    required_args: [title, space]
+  - name: spaces
+    description: "List all spaces"
+    path: /rest/api/space?limit=50&expand=description.plain
+  - name: children
+    description: "List child pages of a page"
+    path: /rest/api/content/{{page_id}}/child/page?limit=25&expand=version
+    required_args: [page_id]
+  - name: recent
+    description: "Recently modified pages"
+    path: /rest/api/content?orderby=lastmodified+desc&limit=20&expand=version,space
+  - name: labels
+    description: "Pages with a specific label"
+    path: /rest/api/content?label={{label}}&limit=20&expand=version,space
+    required_args: [label]

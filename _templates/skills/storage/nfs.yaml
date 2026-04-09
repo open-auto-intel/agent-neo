@@ -1,0 +1,32 @@
+name: nfs
+description: "NFS diagnostics: mounts, exports, stale handles, IO stats, showmount, fstab"
+kind: command
+command:
+  binary: mount
+ops:
+  - name: mounts
+    description: "List current NFS mounts"
+    cmd: "mount -t nfs,nfs4"
+  - name: fstab
+    description: "NFS entries in /etc/fstab"
+    cmd: "grep -E 'nfs|nfs4' /etc/fstab"
+  - name: exports
+    description: "Show NFS exports from a server"
+    cmd: "showmount -e {{server}}"
+    required_args: [server]
+  - name: stale
+    description: "Check for stale NFS handles (stat each mount, timeout 5s)"
+    cmd: "timeout 5 stat /proc/mounts"
+  - name: iostat
+    description: "NFS IO statistics"
+    cmd: "nfsiostat 1 3"
+  - name: nfsstat
+    description: "NFS client/server statistics"
+    cmd: "nfsstat -c"
+  - name: rpcinfo
+    description: "RPC service info for a host"
+    cmd: "rpcinfo -p {{server}}"
+    required_args: [server]
+  - name: df
+    description: "Disk usage for NFS mounts only"
+    cmd: "df -hT -t nfs -t nfs4"

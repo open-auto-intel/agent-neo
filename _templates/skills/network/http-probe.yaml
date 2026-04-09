@@ -1,0 +1,37 @@
+name: http-probe
+description: "HTTP endpoint probing: health checks, response time, headers, redirect chains, status codes"
+kind: command
+command:
+  binary: curl
+ops:
+  - name: health
+    description: "Quick health check (HTTP status + response time)"
+    cmd: "curl -sf -o /dev/null -w 'status:%{http_code} time:%{time_total}s dns:%{time_namelookup}s connect:%{time_connect}s ttfb:%{time_starttransfer}s size:%{size_download}b' {{url}}"
+    required_args: [url]
+  - name: headers
+    description: "Response headers (security headers, caching, CORS)"
+    cmd: "curl -sI {{url}}"
+    required_args: [url]
+  - name: redirects
+    description: "Follow redirect chain"
+    cmd: "curl -sIL -o /dev/null -w '%{url_effective}\n' {{url}}"
+    required_args: [url]
+  - name: timing
+    description: "Detailed request timing breakdown"
+    cmd: "curl -sf -o /dev/null -w 'dns:       %{time_namelookup}s\nconnect:   %{time_connect}s\ntls:       %{time_appconnect}s\nttfb:      %{time_starttransfer}s\ntotal:     %{time_total}s\nsize:      %{size_download} bytes\nstatus:    %{http_code}\n' {{url}}"
+    required_args: [url]
+  - name: multi-check
+    description: "Check multiple endpoints (one URL per line in file)"
+    cmd: "while read url; do status=$(curl -sf -o /dev/null -w '%{http_code}' --max-time 5 $url 2>/dev/null); echo \"$status $url\"; done < {{urls_file}}"
+    required_args: [urls_file]
+    truncate_at: 4000
+  - name: json-api
+    description: "Fetch JSON endpoint and pretty-print"
+    cmd: "curl -sf -H 'Accept: application/json' {{url}} | python3 -m json.tool 2>/dev/null || curl -sf {{url}}"
+    required_args: [url]
+    truncate_at: 6000
+  - name: post
+    description: "POST request with JSON body"
+    cmd: "curl -sf -X POST -H 'Content-Type: application/json' -d '{{body}}' {{url}}"
+    required_args: [url, body]
+    truncate_at: 4000

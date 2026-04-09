@@ -1,0 +1,17 @@
+name: sambanova
+description: "SambaNova Cloud API: model list, inference health, endpoint status"
+kind: http
+http:
+  base_url: "https://api.sambanova.ai/v1"
+  auth_type: bearer
+  auth_env_var: "SAMBANOVA_API_KEY"
+  timeout_secs: 15
+ops:
+  - name: models
+    description: "List available models"
+    path: /models
+    truncate_at: 4000
+  - name: health
+    description: "API health check (quick completion)"
+    path: /chat/completions
+    method: POST

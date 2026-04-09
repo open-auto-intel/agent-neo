@@ -1,0 +1,39 @@
+name: ssl-certs
+description: "SSL/TLS certificate diagnostics: check expiry, chain validation, cipher suites, OCSP status"
+kind: command
+command:
+  binary: openssl
+ops:
+  - name: check
+    description: "Check certificate expiry and subject for a host"
+    cmd: "echo | openssl s_client -servername {{host}} -connect {{host}}:{{port}} 2>/dev/null | openssl x509 -noout -subject -issuer -dates -serial"
+    required_args: [host, port]
+  - name: days-left
+    description: "Days until certificate expires"
+    cmd: "echo | openssl s_client -servername {{host}} -connect {{host}}:{{port}} 2>/dev/null | openssl x509 -noout -checkend 0 -enddate"
+    required_args: [host, port]
+  - name: chain
+    description: "Full certificate chain"
+    cmd: "echo | openssl s_client -servername {{host}} -connect {{host}}:{{port}} -showcerts 2>/dev/null | grep -E 'subject|issuer|depth'"
+    required_args: [host, port]
+  - name: ciphers
+    description: "Supported cipher suites"
+    cmd: "nmap --script ssl-enum-ciphers -p {{port}} {{host}} 2>/dev/null || echo | openssl s_client -connect {{host}}:{{port}} 2>/dev/null | grep 'Cipher'"
+    required_args: [host, port]
+    truncate_at: 4000
+  - name: san
+    description: "Subject Alternative Names (all domains covered)"
+    cmd: "echo | openssl s_client -servername {{host}} -connect {{host}}:{{port}} 2>/dev/null | openssl x509 -noout -ext subjectAltName"
+    required_args: [host, port]
+  - name: ocsp
+    description: "OCSP revocation check"
+    cmd: "echo | openssl s_client -servername {{host}} -connect {{host}}:{{port}} -status 2>/dev/null | grep -A5 'OCSP'"
+    required_args: [host, port]
+  - name: local-certs
+    description: "Scan local certificate files for expiry"
+    cmd: "find /etc/ssl /etc/pki /etc/letsencrypt -name '*.pem' -o -name '*.crt' 2>/dev/null | head -20 | while read f; do echo \"=== $f ===\"; openssl x509 -in $f -noout -subject -enddate 2>/dev/null; done"
+    truncate_at: 6000
+  - name: lets-encrypt
+    description: "Let's Encrypt certificate status (certbot)"
+    cmd: "certbot certificates 2>/dev/null || echo 'certbot not installed'"
+    truncate_at: 4000

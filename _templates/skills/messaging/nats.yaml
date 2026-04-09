@@ -1,0 +1,37 @@
+name: nats
+description: "NATS diagnostics: server info, connections, subscriptions, JetStream streams, consumers, account stats"
+kind: http
+http:
+  base_url: "${NATS_URL:-http://localhost:8222}"
+  timeout_secs: 10
+ops:
+  - name: varz
+    description: "Server info, version, connections, messages in/out rates"
+    path: /varz
+  - name: connz
+    description: "Active connections with subscription count and bytes"
+    path: /connz?sort=bytes_to&limit=20
+    truncate_at: 6000
+  - name: subsz
+    description: "Subscription summary"
+    path: /subsz
+  - name: routez
+    description: "Cluster route connections"
+    path: /routez
+  - name: jsz
+    description: "JetStream summary (streams, consumers, memory, storage)"
+    path: /jsz
+  - name: streams
+    description: "JetStream stream details"
+    path: /jsz?streams=true
+    truncate_at: 6000
+  - name: consumers
+    description: "JetStream consumer details"
+    path: /jsz?consumers=true
+    truncate_at: 6000
+  - name: healthz
+    description: "Server health check"
+    path: /healthz
+  - name: accountz
+    description: "Account-level stats"
+    path: /accountz

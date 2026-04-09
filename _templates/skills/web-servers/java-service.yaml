@@ -1,0 +1,39 @@
+name: java-service
+description: "JVM diagnostics: heap, GC, thread dump, Spring Boot actuator health/metrics/flyway"
+kind: http
+http:
+  base_url: "${ACTUATOR_URL}"
+  timeout_secs: 10
+ops:
+  - name: health
+    description: "Spring Boot health check"
+    path: /actuator/health
+  - name: heap
+    description: "JVM heap memory usage"
+    path: /actuator/metrics/jvm.memory.used
+  - name: gc
+    description: "GC pause statistics"
+    path: /actuator/metrics/jvm.gc.pause
+  - name: threads
+    description: "Full thread dump"
+    path: /actuator/threaddump
+    truncate_at: 8000
+  - name: loggers
+    description: "Logger levels (change at runtime)"
+    path: /actuator/loggers
+  - name: flyway
+    description: "Flyway migration status"
+    path: /actuator/flyway
+  - name: liquibase
+    description: "Liquibase changelog status"
+    path: /actuator/liquibase
+  - name: info
+    description: "Build info and git commit"
+    path: /actuator/info
+  - name: beans
+    description: "Spring bean dependency graph"
+    path: /actuator/beans
+    truncate_at: 8000
+  - name: metrics
+    description: "List all available metric names"
+    path: /actuator/metrics
