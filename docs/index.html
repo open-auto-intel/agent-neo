@@ -8,7 +8,7 @@
     <style>
         :root {
             --bg: #0a0a0f;
-            --surface: #12121a;
+            --surface: rgba(18, 18, 26, 0.85);
             --border: #1e1e2e;
             --text: #e0e0e8;
             --text-dim: #8888a0;
@@ -30,11 +30,78 @@
             overflow-x: hidden;
         }
 
+        #matrix {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .page-content {
+            position: relative;
+            z-index: 1;
+        }
+
         .container {
             max-width: 900px;
             margin: 0 auto;
             padding: 0 2rem;
         }
+
+        /* Install bar */
+        .install-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 10;
+            display: flex;
+            justify-content: center;
+            padding: 0.8rem;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(0, 255, 136, 0.15);
+        }
+
+        .install-cmd {
+            font-family: inherit;
+            font-size: 0.85rem;
+            color: var(--accent);
+            background: rgba(0, 255, 136, 0.06);
+            border: 1px solid rgba(0, 255, 136, 0.2);
+            border-radius: 6px;
+            padding: 0.5rem 1.2rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .install-cmd:hover {
+            background: rgba(0, 255, 136, 0.12);
+            border-color: rgba(0, 255, 136, 0.4);
+        }
+
+        .install-cmd .prompt { color: var(--text-dim); }
+
+        .install-cmd .copied {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #fff;
+            opacity: 0;
+            transition: opacity 0.2s;
+            pointer-events: none;
+            background: rgba(0, 0, 0, 0.9);
+            padding: 0.4rem 1rem;
+            border-radius: 4px;
+            white-space: nowrap;
+        }
+
+        .install-cmd.just-copied .copied { opacity: 1; }
 
         /* Hero */
         .hero {
@@ -45,14 +112,7 @@
             align-items: center;
             text-align: center;
             position: relative;
-        }
-
-        .hero::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; right: 0; bottom: 0;
-            background: radial-gradient(ellipse at 50% 30%, rgba(0,255,136,0.05) 0%, transparent 60%);
-            pointer-events: none;
+            padding-top: 3rem;
         }
 
         .logo {
@@ -120,6 +180,7 @@
             width: 100%;
             margin: 0 auto;
             overflow-x: auto;
+            backdrop-filter: blur(8px);
         }
 
         .terminal-header {
@@ -184,6 +245,7 @@
             border: 1px solid var(--border);
             border-radius: 8px;
             padding: 1.5rem;
+            backdrop-filter: blur(8px);
         }
 
         .tier-label {
@@ -248,6 +310,7 @@
             border-radius: 4px;
             font-size: 0.8rem;
             color: var(--text-dim);
+            backdrop-filter: blur(8px);
         }
 
         /* Footer */
@@ -275,6 +338,17 @@
     </style>
 </head>
 <body>
+
+<canvas id="matrix"></canvas>
+
+<div class="install-bar">
+    <div class="install-cmd" onclick="copyInstall(this)">
+        <span class="prompt">$ </span>brew install open-auto-intel/tap/neo
+        <span class="copied">copied</span>
+    </div>
+</div>
+
+<div class="page-content">
 
 <div class="hero">
     <div class="container">
@@ -466,5 +540,147 @@
     </div>
 </footer>
 
+</div>
+
+<script>
+function copyInstall(el) {
+    navigator.clipboard.writeText('brew install open-auto-intel/tap/neo');
+    el.classList.add('just-copied');
+    setTimeout(() => el.classList.remove('just-copied'), 1200);
+}
+
+const canvas = document.getElementById('matrix');
+const ctx = canvas.getContext('2d');
+
+const offscreen = document.createElement('canvas');
+const offCtx = offscreen.getContext('2d');
+
+let W, H, columns, drops, fontSize;
+const words = ['AGENT NEO', 'VERITAS', 'TRUTH'];
+
+let frameCount = 0;
+const dropSpeed = 12;
+
+function resize() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+    offscreen.width = W;
+    offscreen.height = H;
+    fontSize = Math.max(12, Math.floor(W / 100));
+    columns = Math.floor(W / fontSize);
+    drops = new Array(columns).fill(0);
+    for (let i = 0; i < columns; i++) {
+        drops[i] = Math.floor(Math.random() * H / fontSize);
+    }
+}
+
+resize();
+window.addEventListener('resize', resize);
+
+let wordIndex = 0;
+let revealStart = performance.now();
+const cycleDuration = 12000;
+let wordMask = null;
+
+function renderWordMask(word) {
+    offCtx.clearRect(0, 0, W, H);
+    const size = Math.min(fontSize * 6, W * 0.8 / word.length * 1.6);
+    offCtx.font = `bold ${size}px 'SF Mono', 'Cascadia Code', 'Courier New', monospace`;
+    offCtx.textAlign = 'center';
+    offCtx.textBaseline = 'middle';
+    offCtx.fillStyle = '#fff';
+    offCtx.fillText(word, W / 2, H / 2);
+    return offCtx.getImageData(0, 0, W, H);
+}
+
+function isInWord(x, y) {
+    if (!wordMask) return false;
+    const px = Math.floor(x);
+    const py = Math.floor(y);
+    if (px < 0 || px >= W || py < 0 || py >= H) return false;
+    const idx = (py * W + px) * 4;
+    return wordMask.data[idx + 3] > 128;
+}
+
+wordMask = renderWordMask(words[0]);
+
+function getWordOpacity() {
+    const elapsed = performance.now() - revealStart;
+    const t = elapsed % cycleDuration;
+
+    if (t > cycleDuration - 400) {
+        wordIndex = (wordIndex + 1) % words.length;
+        revealStart = performance.now();
+        wordMask = renderWordMask(words[wordIndex]);
+        return 0;
+    }
+
+    const fadeIn = 2500;
+    const fadeOut = 2500;
+    const hold = cycleDuration - fadeIn - fadeOut - 400;
+
+    if (t < fadeIn) return t / fadeIn;
+    if (t < fadeIn + hold) return 1;
+    if (t < fadeIn + hold + fadeOut) return 1 - (t - fadeIn - hold) / fadeOut;
+    return 0;
+}
+
+function draw() {
+    frameCount++;
+
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.03)';
+    ctx.fillRect(0, 0, W, H);
+
+    if (frameCount % dropSpeed !== 0) {
+        requestAnimationFrame(draw);
+        return;
+    }
+
+    const opacity = getWordOpacity();
+
+    ctx.font = `${fontSize}px 'SF Mono', 'Cascadia Code', 'Courier New', monospace`;
+
+    for (let i = 0; i < columns; i++) {
+        const char = Math.random() > 0.5 ? '1' : '0';
+        const x = i * fontSize;
+        const y = drops[i] * fontSize;
+
+        const inWord = opacity > 0.05 && isInWord(x + fontSize / 2, y - fontSize / 3);
+
+        if (inWord) {
+            const g = Math.floor(200 + 55 * opacity);
+            ctx.fillStyle = `rgba(0, ${g}, 100, ${0.5 + 0.4 * opacity})`;
+            ctx.shadowColor = `rgba(0, 255, 136, ${opacity * 0.6})`;
+            ctx.shadowBlur = 8 * opacity;
+        } else {
+            const r = Math.random();
+            if (r > 0.97) {
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
+                ctx.shadowColor = '#00ff88';
+                ctx.shadowBlur = 4;
+            } else if (r > 0.85) {
+                ctx.fillStyle = 'rgba(0, 255, 136, 0.4)';
+                ctx.shadowBlur = 0;
+            } else {
+                const g = 80 + Math.floor(Math.random() * 100);
+                ctx.fillStyle = `rgba(0, ${g}, 40, ${0.15 + Math.random() * 0.2})`;
+                ctx.shadowBlur = 0;
+            }
+        }
+
+        ctx.fillText(char, x, y);
+        ctx.shadowBlur = 0;
+
+        if (y > H && Math.random() > 0.975) {
+            drops[i] = 0;
+        }
+        drops[i]++;
+    }
+
+    requestAnimationFrame(draw);
+}
+
+draw();
+</script>
 </body>
 </html>
