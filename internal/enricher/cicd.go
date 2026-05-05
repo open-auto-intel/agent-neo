@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/open-ai-org/agent-neo/internal/correlate"
+	"github.com/open-auto-intel/agent-neo/internal/correlate"
 )
 
 // CICDEnricher discovers recent deploys and pipeline runs via gh/glab CLI.

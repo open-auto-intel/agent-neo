@@ -35,7 +35,7 @@ func checkForUpdate() {
 	fmt.Printf("Agent Neo v%s — %s\n\n", version, brand)
 
 	// Check GitHub releases via gh CLI
-	out, err := exec.Command("gh", "release", "view", "--repo", "open-ai-org/agent-neo", "--json", "tagName,publishedAt", "--jq", ".tagName").Output()
+	out, err := exec.Command("gh", "release", "view", "--repo", "open-auto-intel/agent-neo", "--json", "tagName,publishedAt", "--jq", ".tagName").Output()
 	if err != nil {
 		// Fall back to git
 		fmt.Println("Checking via git...")
@@ -86,7 +86,7 @@ func gitCheck() {
 func updateFromGoInstall() {
 	fmt.Printf("[neo] updating via go install...\n")
 
-	cmd := exec.Command("go", "install", "github.com/open-ai-org/agent-neo/cmd/neo@latest")
+	cmd := exec.Command("go", "install", "github.com/open-auto-intel/agent-neo/cmd/neo@latest")
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
 
@@ -179,7 +179,7 @@ func findNeoSourceDir() string {
 	if gopath == "" {
 		gopath = filepath.Join(home, "go")
 	}
-	candidates = append(candidates, filepath.Join(gopath, "src/github.com/open-ai-org/agent-neo"))
+	candidates = append(candidates, filepath.Join(gopath, "src/github.com/open-auto-intel/agent-neo"))
 
 	for _, dir := range candidates {
 		if _, err := os.Stat(filepath.Join(dir, "cmd", "neo", "main.go")); err == nil {

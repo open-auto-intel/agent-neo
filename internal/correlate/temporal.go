@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/open-ai-org/agent-neo/internal/observer"
+	"github.com/open-auto-intel/agent-neo/internal/observer"
 )
 
 // TemporalCorrelator groups signals that fire within a time window.

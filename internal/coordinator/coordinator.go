@@ -17,18 +17,18 @@ import (
 
 	"github.com/swizzley/langchaingo/llms"
 
-	neoapi "github.com/open-ai-org/agent-neo/api"
-	codeclaudeagent "github.com/open-ai-org/agent-neo/internal/action/code/claude"
-	"github.com/open-ai-org/agent-neo/internal/action/issues/gitlab"
-	"github.com/open-ai-org/agent-neo/internal/dedup"
-	"github.com/open-ai-org/agent-neo/internal/diagnosis"
-	"github.com/open-ai-org/agent-neo/internal/diagnosis/neomd"
+	neoapi "github.com/open-auto-intel/agent-neo/api"
+	codeclaudeagent "github.com/open-auto-intel/agent-neo/internal/action/code/claude"
+	"github.com/open-auto-intel/agent-neo/internal/action/issues/gitlab"
+	"github.com/open-auto-intel/agent-neo/internal/dedup"
+	"github.com/open-auto-intel/agent-neo/internal/diagnosis"
+	"github.com/open-auto-intel/agent-neo/internal/diagnosis/neomd"
 
-	neometrics "github.com/open-ai-org/agent-neo/internal/metrics"
-	"github.com/open-ai-org/agent-neo/internal/patterns"
-	"github.com/open-ai-org/agent-neo/internal/observer"
-	"github.com/open-ai-org/agent-neo/internal/skills"
-	statemysql "github.com/open-ai-org/agent-neo/internal/state/mysql"
+	neometrics "github.com/open-auto-intel/agent-neo/internal/metrics"
+	"github.com/open-auto-intel/agent-neo/internal/patterns"
+	"github.com/open-auto-intel/agent-neo/internal/observer"
+	"github.com/open-auto-intel/agent-neo/internal/skills"
+	statemysql "github.com/open-auto-intel/agent-neo/internal/state/mysql"
 )
 
 // Coordinator is the main event loop.

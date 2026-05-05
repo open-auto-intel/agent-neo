@@ -7,7 +7,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/open-ai-org/agent-neo/internal/skills"
+	"github.com/open-auto-intel/agent-neo/internal/skills"
 )
 
 func cmdIndex(configPath string) {

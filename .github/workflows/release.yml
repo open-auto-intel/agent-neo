@@ -72,7 +72,7 @@ jobs:
         uses: mislav/bump-homebrew-formula-action@v3
         with:
           formula-name: neo
-          homebrew-tap: open-ai-org/homebrew-tap
-          download-url: https://github.com/open-ai-org/agent-neo/archive/${{ github.ref_name }}.tar.gz
+          homebrew-tap: open-auto-intel/homebrew-tap
+          download-url: https://github.com/open-auto-intel/agent-neo/archive/${{ github.ref_name }}.tar.gz
         env:
           COMMITTER_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}

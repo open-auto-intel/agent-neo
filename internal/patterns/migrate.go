@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/open-ai-org/agent-neo/internal/diagnosis/neomd"
+	"github.com/open-auto-intel/agent-neo/internal/diagnosis/neomd"
 )
 
 // MigrateKnownConditions generates initial pattern entries for each service NEO.md.

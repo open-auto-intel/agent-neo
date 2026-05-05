@@ -14,8 +14,8 @@ import (
 
 	"github.com/swizzley/langchaingo/llms"
 
-	"github.com/open-ai-org/agent-neo/internal/action/issues/gitlab"
-	"github.com/open-ai-org/agent-neo/internal/dedup"
+	"github.com/open-auto-intel/agent-neo/internal/action/issues/gitlab"
+	"github.com/open-auto-intel/agent-neo/internal/dedup"
 )
 
 const (

@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/open-ai-org/agent-neo/internal/timeline"
+	"github.com/open-auto-intel/agent-neo/internal/timeline"
 )
 
 // PostMortem is a generated incident report.

@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/open-ai-org/agent-neo/internal/correlate"
+	"github.com/open-auto-intel/agent-neo/internal/correlate"
 )
 
 // SchemaEnricher discovers database schemas and creates column/table entities.

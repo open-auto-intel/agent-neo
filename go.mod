@@ -1,4 +1,4 @@
-module github.com/open-ai-org/agent-neo
+module github.com/open-auto-intel/agent-neo
 
 go 1.26
 

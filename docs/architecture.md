@@ -1,5 +1,5 @@
 # agent-neo — Architecture Spec
-# github.com/open-ai-org/agent-neo
+# github.com/open-auto-intel/agent-neo
 
 ## Vision
 
@@ -458,6 +458,6 @@ Claude Code fills in the rest based on your specific stack.
 
 ## Repository
 
-**GitHub:** `github.com/open-ai-org/agent-neo`
-**Module:** `github.com/open-ai-org/agent-neo`
+**GitHub:** `github.com/open-auto-intel/agent-neo`
+**Module:** `github.com/open-auto-intel/agent-neo`
 **License:** TBD

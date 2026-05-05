@@ -7,7 +7,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/open-ai-org/agent-neo/internal/correlate"
+	"github.com/open-auto-intel/agent-neo/internal/correlate"
 )
 
 // Enricher is a source of infrastructure knowledge.

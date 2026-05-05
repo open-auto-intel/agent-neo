@@ -10,9 +10,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/open-ai-org/agent-neo/internal/action/issues/gitlab"
-	"github.com/open-ai-org/agent-neo/internal/observer"
-	"github.com/open-ai-org/agent-neo/internal/patterns"
+	"github.com/open-auto-intel/agent-neo/internal/action/issues/gitlab"
+	"github.com/open-auto-intel/agent-neo/internal/observer"
+	"github.com/open-auto-intel/agent-neo/internal/patterns"
 )
 
 // learnFromClosure extracts a pattern from a closed issue and adds it to the library.

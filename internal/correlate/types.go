@@ -5,7 +5,7 @@ package correlate
 import (
 	"time"
 
-	"github.com/open-ai-org/agent-neo/internal/observer"
+	"github.com/open-auto-intel/agent-neo/internal/observer"
 )
 
 // Correlation is the output of the correlation engine — a connected insight.

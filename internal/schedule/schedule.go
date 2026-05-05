@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/open-ai-org/agent-neo/internal/skills"
+	"github.com/open-auto-intel/agent-neo/internal/skills"
 )
 
 // Job is a scheduled skill execution.

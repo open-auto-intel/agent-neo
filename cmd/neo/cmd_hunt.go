@@ -8,8 +8,8 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/open-ai-org/agent-neo/internal/classify"
-	"github.com/open-ai-org/agent-neo/internal/hunt"
+	"github.com/open-auto-intel/agent-neo/internal/classify"
+	"github.com/open-auto-intel/agent-neo/internal/hunt"
 )
 
 func cmdHunt(configPath string) {

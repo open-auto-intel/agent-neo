@@ -153,13 +153,13 @@ Neo + Ollama + Qdrant + Prometheus + Grafana + Loki — pre-wired, zero config. 
 ### Install (workstation)
 
 ```bash
-go install github.com/open-ai-org/agent-neo/cmd/neo@latest
+go install github.com/open-auto-intel/agent-neo/cmd/neo@latest
 ```
 
 Or build from source:
 
 ```bash
-git clone https://github.com/open-ai-org/agent-neo.git
+git clone https://github.com/open-auto-intel/agent-neo.git
 cd agent-neo
 make build
 ```

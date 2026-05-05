@@ -4,7 +4,7 @@
 package correlator
 
 import (
-	"github.com/open-ai-org/agent-neo/internal/observer"
+	"github.com/open-auto-intel/agent-neo/internal/observer"
 )
 
 // GroupByService partitions signals by service name.

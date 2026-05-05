@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/open-ai-org/agent-neo/internal/observer"
+	"github.com/open-auto-intel/agent-neo/internal/observer"
 )
 
 // Observer runs golangci-lint and reports findings as signals.

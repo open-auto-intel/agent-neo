@@ -19,7 +19,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/open-ai-org/agent-neo/internal/action"
+	"github.com/open-auto-intel/agent-neo/internal/action"
 )
 
 // CodeAgent writes code fixes and performs investigations via Claude Code CLI.

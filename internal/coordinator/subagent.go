@@ -13,7 +13,7 @@ import (
 
 	"github.com/swizzley/langchaingo/llms"
 
-	"github.com/open-ai-org/agent-neo/internal/diagnosis"
+	"github.com/open-auto-intel/agent-neo/internal/diagnosis"
 )
 
 const (

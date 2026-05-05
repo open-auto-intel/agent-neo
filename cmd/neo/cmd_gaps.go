@@ -7,8 +7,8 @@ import (
 	"os"
 	"time"
 
-	"github.com/open-ai-org/agent-neo/internal/correlate"
-	"github.com/open-ai-org/agent-neo/internal/gapfill"
+	"github.com/open-auto-intel/agent-neo/internal/correlate"
+	"github.com/open-auto-intel/agent-neo/internal/gapfill"
 )
 
 func cmdGaps(configPath string) {

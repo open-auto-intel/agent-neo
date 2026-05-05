@@ -11,9 +11,9 @@ import (
 	"github.com/swizzley/langchaingo/llms"
 	"github.com/swizzley/langchaingo/llms/claudecode"
 
-	"github.com/open-ai-org/agent-neo/internal/diagnosis"
-	neometrics "github.com/open-ai-org/agent-neo/internal/metrics"
-	"github.com/open-ai-org/agent-neo/internal/observer"
+	"github.com/open-auto-intel/agent-neo/internal/diagnosis"
+	neometrics "github.com/open-auto-intel/agent-neo/internal/metrics"
+	"github.com/open-auto-intel/agent-neo/internal/observer"
 )
 
 // Diagnoser uses Claude Code to reason about signals and produce incidents.

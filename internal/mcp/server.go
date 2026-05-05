@@ -17,7 +17,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/open-ai-org/agent-neo/internal/skills"
+	"github.com/open-auto-intel/agent-neo/internal/skills"
 )
 
 // Server exposes Neo skills as MCP tools.

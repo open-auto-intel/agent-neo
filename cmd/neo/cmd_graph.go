@@ -6,7 +6,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/open-ai-org/agent-neo/internal/correlate"
+	"github.com/open-auto-intel/agent-neo/internal/correlate"
 )
 
 func cmdGraph(configPath string) {

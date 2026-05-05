@@ -8,7 +8,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/open-ai-org/agent-neo/internal/classify"
+	"github.com/open-auto-intel/agent-neo/internal/classify"
 )
 
 func cmdClassify(configPath string) {

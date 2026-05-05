@@ -10,7 +10,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/open-ai-org/agent-neo/internal/observer"
+	"github.com/open-auto-intel/agent-neo/internal/observer"
 )
 
 // Observer polls GitLab for issues assigned to neo-agent.

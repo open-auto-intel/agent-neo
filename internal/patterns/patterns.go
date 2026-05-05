@@ -12,8 +12,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/open-ai-org/agent-neo/internal/diagnosis/neomd"
-	"github.com/open-ai-org/agent-neo/internal/observer"
+	"github.com/open-auto-intel/agent-neo/internal/diagnosis/neomd"
+	"github.com/open-auto-intel/agent-neo/internal/observer"
 )
 
 // Pattern defines an expected signal pattern and how to handle it.

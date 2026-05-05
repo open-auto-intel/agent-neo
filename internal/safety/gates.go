@@ -5,7 +5,7 @@ package safety
 import (
 	"strings"
 
-	"github.com/open-ai-org/agent-neo/internal/diagnosis"
+	"github.com/open-auto-intel/agent-neo/internal/diagnosis"
 )
 
 // Rules holds the safety configuration loaded from neo.yaml.

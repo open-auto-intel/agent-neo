@@ -9,7 +9,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/open-ai-org/agent-neo/internal/state"
+	"github.com/open-auto-intel/agent-neo/internal/state"
 )
 
 // Store persists neo-agent operational state in SQLite.

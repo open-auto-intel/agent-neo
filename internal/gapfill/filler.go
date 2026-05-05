@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/open-ai-org/agent-neo/internal/skills"
+	"github.com/open-auto-intel/agent-neo/internal/skills"
 )
 
 // Filler creates Grafana alerts and Prometheus metrics to fill detected gaps.

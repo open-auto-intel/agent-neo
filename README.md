@@ -16,10 +16,10 @@
 ### Install
 
 ```
-brew install open-ai-org/tap/neo
+brew install open-auto-intel/tap/neo
 ```
 
-or `go install github.com/open-ai-org/agent-neo/cmd/neo@latest` or [build from source](_docs/quickstart.md)
+or `go install github.com/open-auto-intel/agent-neo/cmd/neo@latest` or [build from source](_docs/quickstart.md)
 
 ### Set up
 

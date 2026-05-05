@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/open-ai-org/agent-neo/internal/correlate"
+	"github.com/open-auto-intel/agent-neo/internal/correlate"
 )
 
 // CodeEnricher scans source code for dependency and schema references.

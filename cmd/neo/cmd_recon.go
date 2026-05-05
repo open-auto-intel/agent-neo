@@ -10,7 +10,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/open-ai-org/agent-neo/internal/observer"
+	"github.com/open-auto-intel/agent-neo/internal/observer"
 )
 
 func cmdRecon(configPath string) {

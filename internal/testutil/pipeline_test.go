@@ -7,11 +7,11 @@ import (
 	"context"
 	"testing"
 
-	"github.com/open-ai-org/agent-neo/internal/action"
-	"github.com/open-ai-org/agent-neo/internal/classify"
-	"github.com/open-ai-org/agent-neo/internal/hunt"
-	"github.com/open-ai-org/agent-neo/internal/observer"
-	"github.com/open-ai-org/agent-neo/internal/skills"
+	"github.com/open-auto-intel/agent-neo/internal/action"
+	"github.com/open-auto-intel/agent-neo/internal/classify"
+	"github.com/open-auto-intel/agent-neo/internal/hunt"
+	"github.com/open-auto-intel/agent-neo/internal/observer"
+	"github.com/open-auto-intel/agent-neo/internal/skills"
 )
 
 // --- T1: Observation → Triage → Issue Filing ---

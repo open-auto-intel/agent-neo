@@ -11,8 +11,8 @@ import (
 	"github.com/swizzley/langchaingo/llms"
 	"github.com/swizzley/langchaingo/llms/ollama"
 
-	"github.com/open-ai-org/agent-neo/internal/diagnosis"
-	"github.com/open-ai-org/agent-neo/internal/observer"
+	"github.com/open-auto-intel/agent-neo/internal/diagnosis"
+	"github.com/open-auto-intel/agent-neo/internal/observer"
 )
 
 // Diagnoser uses Ollama for signal diagnosis.

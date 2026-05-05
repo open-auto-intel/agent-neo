@@ -11,7 +11,7 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"github.com/open-ai-org/agent-neo/internal/config"
+	"github.com/open-auto-intel/agent-neo/internal/config"
 )
 
 // Options controls wizard behavior.

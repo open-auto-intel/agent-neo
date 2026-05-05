@@ -2,13 +2,13 @@
 
 ## Homebrew
 ```
-brew tap open-ai-org/tap
+brew tap open-auto-intel/tap
 brew install neo
 ```
 
 ## Go install
 ```
-go install github.com/open-ai-org/agent-neo/cmd/neo@latest
+go install github.com/open-auto-intel/agent-neo/cmd/neo@latest
 ```
 
 ## Docker Compose

@@ -5,7 +5,7 @@ import (
 	"log"
 	"os"
 
-	"github.com/open-ai-org/agent-neo/internal/wizard"
+	"github.com/open-auto-intel/agent-neo/internal/wizard"
 )
 
 func cmdInit(configPath string) {

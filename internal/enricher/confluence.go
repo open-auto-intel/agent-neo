@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/open-ai-org/agent-neo/internal/correlate"
+	"github.com/open-auto-intel/agent-neo/internal/correlate"
 )
 
 // ConfluenceEnricher reads Confluence for runbooks and architecture docs.

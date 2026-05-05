@@ -10,7 +10,7 @@ import (
 	"runtime"
 	"time"
 
-	"github.com/open-ai-org/agent-neo/internal/security"
+	"github.com/open-auto-intel/agent-neo/internal/security"
 )
 
 func cmdLogin(configPath string) {

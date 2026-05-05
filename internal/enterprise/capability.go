@@ -1,7 +1,7 @@
 package enterprise
 
 import (
-	"github.com/open-ai-org/agent-neo/internal/enterprise/queue"
+	"github.com/open-auto-intel/agent-neo/internal/enterprise/queue"
 )
 
 // Capabilities describes what a worker can execute.

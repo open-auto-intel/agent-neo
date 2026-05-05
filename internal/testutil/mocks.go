@@ -8,9 +8,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/open-ai-org/agent-neo/internal/action"
-	"github.com/open-ai-org/agent-neo/internal/observer"
-	"github.com/open-ai-org/agent-neo/internal/skills"
+	"github.com/open-auto-intel/agent-neo/internal/action"
+	"github.com/open-auto-intel/agent-neo/internal/observer"
+	"github.com/open-auto-intel/agent-neo/internal/skills"
 )
 
 // --- Mock Observer ---

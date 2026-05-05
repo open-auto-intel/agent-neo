@@ -12,7 +12,7 @@ import (
 	"net/url"
 	"time"
 
-	"github.com/open-ai-org/agent-neo/internal/observer"
+	"github.com/open-auto-intel/agent-neo/internal/observer"
 )
 
 // Observer queries Loki for log-based signals.

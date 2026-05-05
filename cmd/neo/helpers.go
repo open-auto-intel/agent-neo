@@ -6,13 +6,13 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/open-ai-org/agent-neo/internal/config"
-	"github.com/open-ai-org/agent-neo/internal/observer"
-	githubobs "github.com/open-ai-org/agent-neo/internal/observer/github"
-	gitlabobs "github.com/open-ai-org/agent-neo/internal/observer/gitlab"
-	lokiobs "github.com/open-ai-org/agent-neo/internal/observer/loki"
-	promobs "github.com/open-ai-org/agent-neo/internal/observer/prometheus"
-	sysobs "github.com/open-ai-org/agent-neo/internal/observer/systemd"
+	"github.com/open-auto-intel/agent-neo/internal/config"
+	"github.com/open-auto-intel/agent-neo/internal/observer"
+	githubobs "github.com/open-auto-intel/agent-neo/internal/observer/github"
+	gitlabobs "github.com/open-auto-intel/agent-neo/internal/observer/gitlab"
+	lokiobs "github.com/open-auto-intel/agent-neo/internal/observer/loki"
+	promobs "github.com/open-auto-intel/agent-neo/internal/observer/prometheus"
+	sysobs "github.com/open-auto-intel/agent-neo/internal/observer/systemd"
 )
 
 // loadConfig loads neo.yaml from the given path, or auto-discovers it.

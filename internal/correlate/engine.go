@@ -7,7 +7,7 @@ import (
 	"sort"
 	"time"
 
-	"github.com/open-ai-org/agent-neo/internal/observer"
+	"github.com/open-auto-intel/agent-neo/internal/observer"
 )
 
 // Correlator is the interface for all correlation strategies — builtin and custom.

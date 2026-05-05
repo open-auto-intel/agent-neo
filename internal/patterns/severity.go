@@ -4,7 +4,7 @@
 package patterns
 
 import (
-	"github.com/open-ai-org/agent-neo/internal/observer"
+	"github.com/open-auto-intel/agent-neo/internal/observer"
 )
 
 // Severity priority levels (lower = more urgent).

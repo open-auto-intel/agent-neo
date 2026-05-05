@@ -15,8 +15,8 @@ import (
 
 	"github.com/swizzley/langchaingo/llms"
 
-	neometrics "github.com/open-ai-org/agent-neo/internal/metrics"
-	"github.com/open-ai-org/agent-neo/internal/observer"
+	neometrics "github.com/open-auto-intel/agent-neo/internal/metrics"
+	"github.com/open-auto-intel/agent-neo/internal/observer"
 )
 
 // TwoStageDiagnoser uses a cheap local model for pre-screening

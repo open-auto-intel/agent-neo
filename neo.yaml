@@ -53,7 +53,7 @@ gitlab:
 
 github:
   token: ""
-  owner: open-ai-org
+  owner: open-auto-intel
   repo: agent-neo
 
 prometheus:

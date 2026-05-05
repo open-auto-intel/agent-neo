@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/open-ai-org/agent-neo/internal/action"
+	"github.com/open-auto-intel/agent-neo/internal/action"
 )
 
 // Manager handles systemd service operations.

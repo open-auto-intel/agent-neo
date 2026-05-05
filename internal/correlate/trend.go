@@ -6,7 +6,7 @@ import (
 	"math"
 	"time"
 
-	"github.com/open-ai-org/agent-neo/internal/observer"
+	"github.com/open-auto-intel/agent-neo/internal/observer"
 )
 
 // MetricsSource queries time-series metrics for trend analysis.

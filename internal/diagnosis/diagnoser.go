@@ -6,7 +6,7 @@ package diagnosis
 import (
 	"context"
 
-	"github.com/open-ai-org/agent-neo/internal/observer"
+	"github.com/open-auto-intel/agent-neo/internal/observer"
 )
 
 // ToolCallRecord captures a single tool invocation during investigation.

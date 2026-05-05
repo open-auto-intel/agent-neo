@@ -9,9 +9,9 @@ import (
 	"syscall"
 	"time"
 
-	neoapi "github.com/open-ai-org/agent-neo/api"
-	"github.com/open-ai-org/agent-neo/internal/config"
-	grafanaobs "github.com/open-ai-org/agent-neo/internal/observer/grafana"
+	neoapi "github.com/open-auto-intel/agent-neo/api"
+	"github.com/open-auto-intel/agent-neo/internal/config"
+	grafanaobs "github.com/open-auto-intel/agent-neo/internal/observer/grafana"
 )
 
 func cmdServe(configPath string) {

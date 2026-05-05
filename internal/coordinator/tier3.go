@@ -19,9 +19,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/open-ai-org/agent-neo/internal/action/issues/gitlab"
-	"github.com/open-ai-org/agent-neo/internal/dedup"
-	neometrics "github.com/open-ai-org/agent-neo/internal/metrics"
+	"github.com/open-auto-intel/agent-neo/internal/action/issues/gitlab"
+	"github.com/open-auto-intel/agent-neo/internal/dedup"
+	neometrics "github.com/open-auto-intel/agent-neo/internal/metrics"
 )
 
 const (

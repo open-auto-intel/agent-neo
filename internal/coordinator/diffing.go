@@ -8,8 +8,8 @@ import (
 	"log"
 	"math"
 
-	"github.com/open-ai-org/agent-neo/internal/diagnosis"
-	"github.com/open-ai-org/agent-neo/internal/observer"
+	"github.com/open-auto-intel/agent-neo/internal/diagnosis"
+	"github.com/open-auto-intel/agent-neo/internal/observer"
 )
 
 // ToolCallRecord is an alias for use in this package.
