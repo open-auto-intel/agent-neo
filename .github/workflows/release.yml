@@ -36,31 +36,36 @@ jobs:
           GOARCH: ${{ matrix.goarch }}
           CGO_ENABLED: 0
         run: |
-          go build -ldflags="-s -w -X main.version=${GITHUB_REF_NAME#v}" \
-            -o neo-${{ matrix.goos }}-${{ matrix.goarch }} ./cmd/neo/
+          mkdir -p dist
+          go build -ldflags="-s -w -X main.version=${GITHUB_REF_NAME}" \
+            -o dist/neo ./cmd/neo/
+          cd dist && tar czf neo-${GITHUB_REF_NAME}-${{ matrix.goos }}-${{ matrix.goarch }}.tar.gz neo
+          sha256sum neo-${GITHUB_REF_NAME}-${{ matrix.goos }}-${{ matrix.goarch }}.tar.gz > neo-${GITHUB_REF_NAME}-${{ matrix.goos }}-${{ matrix.goarch }}.tar.gz.sha256
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: neo-${{ matrix.goos }}-${{ matrix.goarch }}
-          path: neo-${{ matrix.goos }}-${{ matrix.goarch }}
+          path: dist/neo-*.tar.gz*
 
   release:
     needs: build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
 
-      - name: Create checksums
+      - name: Generate checksums
         run: |
-          sha256sum neo-*/neo-* > checksums.txt
+          cat *.sha256 > checksums.txt
           cat checksums.txt
 
       - name: Create release
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            neo-*/neo-*
+            *.tar.gz
             checksums.txt
           generate_release_notes: true
 
